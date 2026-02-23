@@ -1,0 +1,259 @@
+/* --- Cabeçalho do Perfil --- */
+.public-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px 24px 24px;
+}
+
+.public-avatar {
+    width: 96px;
+    height: 96px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: #ffffff;
+    border: 4px solid #1e293b;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+}
+
+.public-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+}
+
+.public-bio {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.5;
+    max-width: 280px;
+}
+
+/* --- Conteúdo do Perfil --- */
+.public-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 24px 100px 24px;
+}
+
+.public-content::-webkit-scrollbar {
+    display: none;
+}
+
+.section-title-sm {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+/* --- Lista de Serviços --- */
+.services-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.service-card {
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.service-details {
+    flex: 1;
+    padding-right: 16px;
+}
+
+.service-details h3 {
+    font-size: 16px;
+    color: #f8fafc;
+    margin-bottom: 4px;
+}
+
+.service-details p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.service-price {
+    font-size: 12px;
+    font-weight: 600;
+    color: #60a5fa;
+    background-color: rgba(59, 130, 246, 0.1);
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.btn-book {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-book:hover {
+    background-color: #1d4ed8;
+}
+
+/* --- Links Sociais --- */
+.links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.2s;
+}
+
+.social-link:hover {
+    transform: translateY(-2px);
+}
+
+.social-link.whatsapp {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.social-link.instagram {
+    background-color: rgba(236, 72, 153, 0.1);
+    color: #ec4899;
+    border: 1px solid rgba(236, 72, 153, 0.2);
+}
+
+/* --- Estilos do Modal de Agendamento --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Fundo escuro transparente */
+    z-index: 1000;
+    justify-content: center;
+    align-items: flex-end; /* Faz a janela colar no fundo da tela (estilo celular) */
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background-color: #1e293b;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 24px 24px 0 0; /* Arredonda só em cima */
+    padding: 24px;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 16px;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    color: #f8fafc;
+}
+
+.btn-fechar {
+    background: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-fechar:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.modal-input {
+    background-color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-input:focus {
+    border-color: #3b82f6;
+}
+
+/* Animações suaves */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+/* --- Arrumando o Botão de Confirmar no Modal --- */
+.modal-content .btn-submit {
+    background-color: #2563eb; /* O azul padrão do nosso sistema */
+    color: #ffffff; /* Texto branco */
+    border: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%; /* Garante que preenche a largura */
+    margin-top: 16px; /* Um espacinho para respirar */
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+/* Efeito quando passa o mouse */
+.modal-content .btn-submit:hover {
+    background-color: #1d4ed8; /* Azul um pouco mais escuro */
+    transform: translateY(-2px); /* Leve subidinha */
+}

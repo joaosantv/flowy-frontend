@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="dash-header">
+            <div class="user-info">
+                <p class="greeting">Olá, João Vitor 👋</p>
+                <h1 class="dash-title">Sua Agenda</h1>
+            </div>
+            
+            <div class="header-actions">
+                <div class="notification-bell" id="btn-notif">
+                    <span class="bell-icon">🔔</span>
+                    <span class="notif-badge" id="badge-contador">2</span>
+                    
+                    <div class="notif-dropdown" id="dropdown-notif">
+                        <div class="notif-header">
+                            <h3>Notificações</h3>
+                            <button class="btn-clear" onclick="limparNotificacoes()">Limpar</button>
+                        </div>
+                        <div class="notif-list" id="lista-notificacoes">
+                            
+                            <div class="notif-item unread">
+                                <div class="notif-icon green">📅</div>
+                                <div class="notif-text">
+                                    <strong>Novo agendamento</strong>
+                                    <span>Carlos Eduardo marcou Corte & Barba às 14:00.</span>
+                                </div>
+                            </div>
+                            
+                            <div class="notif-item unread">
+                                <div class="notif-icon blue">💬</div>
+                                <div class="notif-text">
+                                    <strong>Lembrete enviado</strong>
+                                    <span>O WhatsApp automático avisou a Ana Beatriz.</span>
+                                </div>
+                            </div>
+
+                            <div class="notif-item">
+                                <div class="notif-icon yellow">⚠️</div>
+                                <div class="notif-text">
+                                    <strong>Atenção</strong>
+                                    <span>Você tem 1 horário aguardando confirmação.</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-pic">
+                    <span>JV</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dash-content">
+            
+            <div class="metrics-grid">
+                <div class="metric-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='clientes.html'">
+                    <span class="metric-icon">👥</span>
+                    <p class="metric-label">Meus Clientes</p>
+                    <h2 class="metric-value">32 <span class="metric-sub">cadastrados</span></h2>
+                </div>
+
+                <div class="metric-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='financeiro.html'">
+                    <span class="metric-icon">💰</span>
+                    <p class="metric-label">Faturamento</p>
+                    <h2 class="metric-value">R$ 250</h2>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Próximos clientes</h2>
+                <a href="agenda.html" class="ver-todos">Ver todos</a>
+            </div>
+
+            <div class="appointments-list">
+                <div class="appt-card">
+                    <div class="appt-time">09:00</div>
+                    <div class="appt-info">
+                        <strong>Corte & Barba</strong>
+                        <span>Carlos Eduardo</span>
+                    </div>
+                    <div class="appt-status confirmed">Confirmado</div>
+                </div>
+
+                <div class="appt-card">
+                    <div class="appt-time">10:30</div>
+                    <div class="appt-info">
+                        <strong>Sobrancelha</strong>
+                        <span>Maria Silva</span>
+                    </div>
+                    <div class="appt-status pending">Aguardando</div>
+                </div>
+
+                <div class="appt-card done">
+                    <div class="appt-time">08:00</div>
+                    <div class="appt-info">
+                        <strong>Corte Simples</strong>
+                        <span>Pedro Henrique</span>
+                    </div>
+                    <div class="appt-status">Finalizado</div>
+                </div>
+            </div>
+            
+            <div class="share-link-box">
+                <div class="share-text">
+                    <strong>Seu link público</strong>
+                    <span>flowy.com/joaovitor</span>
+                </div>
+                <button class="btn-copy">Copiar</button>
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Início</span>
+            </a>
+            <a href="agenda.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Agenda</span>
+            </a>
+            <a href="produtos.html" class="nav-item">
+                <span class="nav-icon">✂️</span>
+                <span>Serviços</span>
+            </a>
+            <a href="ajustes.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </a>
+            <a href="perfil.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Perfil</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        // --- 1. Lógica do botão de copiar o link ---
+        const btnCopiar = document.querySelector('.btn-copy');
+        const textoLink = document.querySelector('.share-text span').innerText;
+
+        btnCopiar.addEventListener('click', () => {
+            navigator.clipboard.writeText(textoLink).then(() => {
+                const textoOriginal = btnCopiar.innerText;
+                btnCopiar.innerText = 'Copiado! ✓';
+                btnCopiar.style.backgroundColor = '#10b981'; 
+                
+                setTimeout(() => {
+                    btnCopiar.innerText = textoOriginal;
+                    btnCopiar.style.backgroundColor = '#2563eb'; 
+                }, 2000);
+            }).catch(err => {
+                console.error('Falha ao copiar: ', err);
+                alert('Não foi possível copiar o link agora.');
+            });
+        });
+
+        // --- 2. Lógica do Sininho de Notificações ---
+        const btnNotif = document.getElementById('btn-notif');
+        const dropdownNotif = document.getElementById('dropdown-notif');
+
+        // Abre/Fecha ao clicar no sininho
+        btnNotif.addEventListener('click', (e) => {
+            dropdownNotif.classList.toggle('show');
+            e.stopPropagation(); // Evita que o clique feche na mesma hora
+        });
+
+        // Não fecha se clicar dentro da janelinha do dropdown
+        dropdownNotif.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Fecha se clicar em qualquer outro lugar da tela
+        document.addEventListener('click', () => {
+            dropdownNotif.classList.remove('show');
+        });
+
+        // Função de Limpar (Zerar as notificações)
+        function limparNotificacoes() {
+            const lista = document.getElementById('lista-notificacoes');
+            const badge = document.getElementById('badge-contador');
+            
+            lista.innerHTML = `
+                <div style="padding: 30px; text-align: center; color: #64748b; font-size: 14px;">
+                    Nenhuma notificação nova. 🎉
+                </div>
+            `;
+            badge.style.display = 'none'; // Esconde a bolinha vermelha
+        }
+    </script>
+</body>
+</html>

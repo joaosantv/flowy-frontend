@@ -1,0 +1,153 @@
+/* --- Cabeçalho de Setup --- */
+.setup-header {
+    padding: 40px 24px 20px 24px;
+    text-align: center;
+}
+
+.progress-container {
+    width: 100%;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    margin-bottom: 32px;
+    overflow: hidden;
+}
+
+/* Simula a barra de progresso enchendo */
+.progress-bar {
+    width: 66%; 
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+    border-radius: 4px;
+}
+
+.setup-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.setup-subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+/* --- Área de Passos (Steps) --- */
+.setup-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 24px 40px 24px;
+}
+
+.setup-content::-webkit-scrollbar {
+    display: none;
+}
+
+.setup-step {
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+/* A bolinha numerada no topo do cartão */
+.step-badge {
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    width: 28px;
+    height: 28px;
+    background-color: #2563eb;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    border: 3px solid #0b1120;
+}
+
+.setup-step h3 {
+    font-size: 16px;
+    color: #f8fafc;
+    margin-bottom: 4px;
+    margin-top: 8px; /* Espaço para o badge não amassar o título */
+}
+
+.setup-step p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+}
+
+/* --- Inputs Específicos do Setup --- */
+.input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-wrapper label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #cbd5e1;
+}
+
+.setup-input {
+    background-color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+    width: 100%;
+}
+
+.setup-input:focus {
+    border-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.05);
+}
+
+.time-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.time-separator {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 24px; /* Alinha com os inputs que tem label em cima */
+}
+
+/* --- Botão Final --- */
+.setup-footer {
+    margin-top: 32px;
+    text-align: center;
+}
+
+.btn-finish {
+    display: inline-block;
+    width: 100%;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 16px;
+    box-shadow: 0 10px 25px rgba(6, 182, 212, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-finish:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(6, 182, 212, 0.4);
+}

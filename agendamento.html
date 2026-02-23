@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Horário - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/agendamento.css">
+</head>
+<body style="background-color: #0f172a;">
+
+    <div class="app-container">
+        
+        <header class="client-header">
+            <a href="perfil.html" class="btn-voltar-client">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+            <h2>Finalizar Agendamento</h2>
+            <div style="width: 24px;"></div>
+        </header>
+
+        <main class="client-content">
+            
+            <div class="service-summary">
+                <div class="summary-info">
+                    <h3 id="nome-servico">Corte Masculino</h3>
+                    <p id="detalhe-servico">30 minutos</p>
+                </div>
+                <div class="summary-price" id="preco-servico">
+                    R$ 40,00
+                </div>
+            </div>
+
+            <div class="booking-step">
+                <div class="step-title">1. Escolha o horário</div>
+                
+                <div class="input-group">
+                    <label>Data desejada</label>
+                    <input type="date" id="data-agendamento" class="client-input" required>
+                </div>
+
+                <label style="font-size: 13px; color: #94a3b8; margin-bottom: 8px; display: block; margin-top: 16px;">Horários disponíveis</label>
+                <div class="time-slots" id="grade-horarios">
+                    <button class="time-slot">09:00</button>
+                    <button class="time-slot">09:30</button>
+                    <button class="time-slot">10:00</button>
+                    <button class="time-slot">10:30</button>
+                    <button class="time-slot">11:00</button>
+                    <button class="time-slot disabled">11:30</button> <button class="time-slot">14:00</button>
+                    <button class="time-slot">14:30</button>
+                </div>
+            </div>
+
+            <div class="booking-step">
+                <div class="step-title">2. Seus dados</div>
+                
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label>Seu Nome</label>
+                    <input type="text" id="nome-cliente" class="client-input" placeholder="Como devemos te chamar?" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Seu WhatsApp</label>
+                    <input type="tel" id="whats-cliente" class="client-input" placeholder="(00) 00000-0000" required>
+                </div>
+            </div>
+
+            <div class="checkout-footer">
+                <button class="btn-confirm-booking" id="btn-confirmar">Confirmar Agendamento</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // 1. Lógica para selecionar o horário (ficar azulzinho)
+        const botoesHorario = document.querySelectorAll('.time-slot:not(.disabled)');
+        let horarioSelecionado = null;
+
+        botoesHorario.forEach(botao => {
+            botao.addEventListener('click', function() {
+                // Tira a seleção de todos
+                botoesHorario.forEach(b => b.classList.remove('selected'));
+                // Adiciona a seleção no que foi clicado
+                this.classList.add('selected');
+                horarioSelecionado = this.innerText;
+            });
+        });
+
+        // 2. Máscara de WhatsApp para o Cliente
+        const inputWhats = document.getElementById('whats-cliente');
+        inputWhats.addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            if (valor.length > 11) valor = valor.slice(0, 11);
+            if (valor.length > 2) valor = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
+            if (valor.length > 10) valor = `${valor.slice(0, 10)}-${valor.slice(10)}`;
+            e.target.value = valor;
+        });
+
+        // 3. Botão Confirmar
+        const btnConfirmar = document.getElementById('btn-confirmar');
+        btnConfirmar.addEventListener('click', () => {
+            const data = document.getElementById('data-agendamento').value;
+            const nome = document.getElementById('nome-cliente').value;
+            const whats = inputWhats.value;
+
+            if (!data || !horarioSelecionado || !nome || whats.length < 14) {
+                alert("Por favor, preencha todos os dados e escolha um horário!");
+                return;
+            }
+
+            const originalText = btnConfirmar.innerText;
+            btnConfirmar.innerText = 'Processando...';
+            btnConfirmar.style.opacity = '0.7';
+
+            // Simula o envio pro Backend
+            setTimeout(() => {
+                btnConfirmar.innerText = 'Agendado com sucesso! 🎉';
+                btnConfirmar.style.backgroundColor = '#10b981';
+                btnConfirmar.style.opacity = '1';
+
+                setTimeout(() => {
+                    alert(`Perfeito, ${nome}! Seu horário está marcado para dia ${data} às ${horarioSelecionado}. O profissional foi avisado!`);
+                    window.location.href = 'perfil.html'; // Devolve ele pra vitrine
+                }, 1000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

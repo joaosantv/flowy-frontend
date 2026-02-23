@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Palavra-passe - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="login-header">
+            <a href="login.html" class="back-button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+        </header>
+
+        <main class="login-content" style="justify-content: flex-start; margin-top: 20px;">
+            <h1 class="login-title">Recuperar acesso</h1>
+            <p class="login-subtitle">Introduz o e-mail associado à tua conta e enviar-te-emos as instruções para redefinir a palavra-passe.</p>
+
+            <form class="login-form" id="form-recuperar">
+                <div class="input-group">
+                    <label for="email">E-mail registado</label>
+                    <input type="email" id="email" placeholder="seu@email.com" required>
+                </div>
+
+                <button type="button" id="btn-enviar" class="btn-submit">Enviar link de recuperação</button>
+            </form>
+        </main>
+
+        <footer class="login-footer" style="padding-top: 16px;">
+            <p>Lembrou-se da palavra-passe? <a href="login.html" class="register-link">Voltar ao Login</a></p>
+            <div class="home-indicator"></div>
+        </footer>
+
+    </div>
+
+    <script>
+        const btnEnviar = document.getElementById('btn-enviar');
+        const inputEmail = document.getElementById('email');
+
+        btnEnviar.addEventListener('click', () => {
+            // Verifica se o utilizador digitou alguma coisa
+            if (inputEmail.value.trim() === '') {
+                alert('Por favor, introduz o teu e-mail primeiro!');
+                return;
+            }
+
+            // Guarda o texto original do botão
+            const textoOriginal = btnEnviar.innerText;
+            
+            // Simula o carregamento e o envio do e-mail
+            btnEnviar.innerText = 'A enviar...';
+            btnEnviar.style.opacity = '0.7';
+
+            setTimeout(() => {
+                // Sucesso!
+                btnEnviar.innerText = 'E-mail enviado! ✓';
+                btnEnviar.style.backgroundColor = '#10b981'; // Fica verdinho
+                btnEnviar.style.opacity = '1';
+                inputEmail.value = ''; // Limpa o campo
+                
+                // Redireciona de volta para o login após 3 segundos
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 3000);
+                
+            }, 1500); // Demora 1.5 segundos a simular o envio
+        });
+    </script>
+
+</body>
+</html>

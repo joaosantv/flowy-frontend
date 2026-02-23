@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajustes - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/ajustes.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="dash-header">
+            <h1 class="dash-title">Configurações</h1>
+        </header>
+
+        <main class="dash-content">
+            
+            <div class="settings-card">
+                <h3>Sua Foto / Logo</h3>
+                
+                <div class="profile-upload-section">
+                    <div class="profile-pic-preview" id="preview-foto">
+                        <span id="iniciais-foto">JV</span>
+                    </div>
+                    
+                    <div class="upload-actions">
+                        <label for="input-foto" class="btn-upload">Escolher Foto</label>
+                        <input type="file" id="input-foto" accept="image/*" style="display: none;">
+                        <p class="upload-hint">Formatos: JPG ou PNG. Máximo 2MB.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3>Dados do Negócio</h3>
+                
+                <div class="form-group">
+                    <label>Nome do Estabelecimento</label>
+                    <input type="text" id="input-nome" value="Barbearia Lamberjack">
+                </div>
+                
+                <div class="form-group">
+                    <label>WhatsApp de Contato</label>
+                    <input type="tel" id="input-whats" value="(35) 99999-9999">
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3>Dias de Funcionamento</h3>
+                
+                <div class="toggle-row">
+                    <span class="dia-texto">Segunda-feira</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto">Terça-feira</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto">Quarta-feira</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto">Quinta-feira</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto">Sexta-feira</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto">Sábado</span>
+                    <label class="switch"><input type="checkbox" checked class="toggle-dia"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <span class="dia-texto" data-dia="Domingo" style="color: #64748b;">Domingo (Fechado)</span>
+                    <label class="switch"><input type="checkbox" class="toggle-dia"><span class="slider"></span></label>
+                </div>
+
+                <button class="btn-save" id="btn-salvar-ajustes" style="margin-top: 24px;">Salvar Alterações</button>
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="dashboard.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Início</span>
+            </a>
+            <a href="agenda.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Agenda</span>
+            </a>
+            <a href="produtos.html" class="nav-item">
+                <span class="nav-icon">✂️</span>
+                <span>Serviços</span>
+            </a>
+            <a href="ajustes.html" class="nav-item active">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </a>
+            <a href="perfil.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Perfil</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // --- 1. Máscara de WhatsApp ---
+        const inputWhats = document.getElementById('input-whats');
+
+        inputWhats.addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            if (valor.length > 11) valor = valor.slice(0, 11);
+            if (valor.length > 2) valor = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
+            if (valor.length > 10) valor = `${valor.slice(0, 10)}-${valor.slice(10)}`;
+            e.target.value = valor;
+        });
+
+        // --- 2. Lógica da Foto de Perfil (Preview) ---
+        const inputFoto = document.getElementById('input-foto');
+        const previewFoto = document.getElementById('preview-foto');
+        const iniciaisFoto = document.getElementById('iniciais-foto');
+
+        inputFoto.addEventListener('change', function(event) {
+            const arquivo = event.target.files[0];
+            if (arquivo) {
+                const leitor = new FileReader();
+                leitor.onload = function(e) {
+                    if (iniciaisFoto) iniciaisFoto.style.display = 'none';
+                    previewFoto.style.backgroundImage = `url('${e.target.result}')`;
+                }
+                leitor.readAsDataURL(arquivo);
+            }
+        });
+
+        // --- 3. Lógica dos Interruptores (Ligar/Desligar dias) ---
+        const interruptores = document.querySelectorAll('.toggle-dia');
+
+        interruptores.forEach(interruptor => {
+            const textoSpan = interruptor.closest('.toggle-row').querySelector('.dia-texto');
+            if (!textoSpan.dataset.dia) {
+                textoSpan.dataset.dia = textoSpan.innerText.replace(' (Fechado)', '');
+            }
+
+            interruptor.addEventListener('change', function() {
+                const span = this.closest('.toggle-row').querySelector('.dia-texto');
+                const nomeDia = span.dataset.dia;
+
+                if (this.checked) {
+                    span.innerText = nomeDia;
+                    span.style.color = '#e2e8f0';
+                } else {
+                    span.innerText = `${nomeDia} (Fechado)`;
+                    span.style.color = '#64748b';
+                }
+            });
+        });
+
+        // --- 4. Lógica do Botão Salvar ---
+        const btnSalvar = document.getElementById('btn-salvar-ajustes');
+
+        btnSalvar.addEventListener('click', () => {
+            const textoOriginal = btnSalvar.innerText;
+            btnSalvar.innerText = 'Salvo com sucesso! ✓';
+            btnSalvar.style.backgroundColor = '#10b981';
+            
+            setTimeout(() => {
+                btnSalvar.innerText = textoOriginal;
+                btnSalvar.style.backgroundColor = '#2563eb';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

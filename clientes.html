@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Clientes - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/clientes.css"> </head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="dash-header header-clientes">
+            <a href="dashboard.html" class="btn-voltar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </a>
+            <h1 class="dash-title">Meus Clientes</h1>
+            <div style="width: 24px;"></div> </header>
+
+        <main class="dash-content">
+            
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="busca-cliente" placeholder="Buscar por nome ou telefone...">
+            </div>
+
+            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 16px;">Você tem <strong>32</strong> clientes cadastrados.</p>
+
+            <div class="clients-list" id="lista-clientes">
+                
+                <div class="client-card">
+                    <div class="client-header" onclick="toggleHistorico(this)">
+                        <div class="client-avatar">CE</div>
+                        <div class="client-info">
+                            <strong>Carlos Eduardo</strong>
+                            <span>(35) 99123-4567 • 5 visitas</span>
+                        </div>
+                        <div class="client-arrow">▼</div>
+                    </div>
+                    <div class="client-history">
+                        <div class="history-item">
+                            <div class="history-date">17 Fev 2026</div>
+                            <div class="history-service">Corte & Barba</div>
+                            <div class="history-price">R$ 70,00</div>
+                        </div>
+                        <div class="history-item">
+                            <div class="history-date">10 Jan 2026</div>
+                            <div class="history-service">Corte Simples</div>
+                            <div class="history-price">R$ 40,00</div>
+                        </div>
+                        <button class="btn-whatsapp-sm" onclick="abrirWhats('5535991234567', 'Carlos Eduardo')">
+                            💬 Enviar Mensagem
+                        </button>
+                    </div>
+                </div>
+
+                <div class="client-card">
+                    <div class="client-header" onclick="toggleHistorico(this)">
+                        <div class="client-avatar" style="background: linear-gradient(135deg, #ec4899, #f43f5e);">AB</div>
+                        <div class="client-info">
+                            <strong>Ana Beatriz</strong>
+                            <span>(35) 99888-7777 • 2 visitas</span>
+                        </div>
+                        <div class="client-arrow">▼</div>
+                    </div>
+                    <div class="client-history">
+                        <div class="history-item">
+                            <div class="history-date">16 Fev 2026</div>
+                            <div class="history-service">Coloração</div>
+                            <div class="history-price">R$ 150,00</div>
+                        </div>
+                        <div class="history-item">
+                            <div class="history-date">02 Dez 2025</div>
+                            <div class="history-service">Corte Feminino</div>
+                            <div class="history-price">R$ 80,00</div>
+                        </div>
+                        <button class="btn-whatsapp-sm" onclick="abrirWhats('5535998887777', 'Ana Beatriz')">
+                            💬 Enviar Mensagem
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Início</span>
+            </a>
+            <a href="agenda.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Agenda</span>
+            </a>
+            <a href="produtos.html" class="nav-item">
+                <span class="nav-icon">✂️</span>
+                <span>Serviços</span>
+            </a>
+            <a href="ajustes.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </a>
+            <a href="perfil.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Perfil</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // 1. Função para abrir/fechar o histórico do cliente
+        function toggleHistorico(elementoHeader) {
+            const card = elementoHeader.parentElement;
+            
+            // Se já estiver aberto, fecha. Se não, abre.
+            card.classList.toggle('open');
+            
+            // Gira a setinha
+            const seta = elementoHeader.querySelector('.client-arrow');
+            if (card.classList.contains('open')) {
+                seta.style.transform = 'rotate(180deg)';
+            } else {
+                seta.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 2. Filtro de Pesquisa em tempo real
+        const inputBusca = document.getElementById('busca-cliente');
+        
+        inputBusca.addEventListener('keyup', function() {
+            const termoBusca = this.value.toLowerCase();
+            const cartoes = document.querySelectorAll('.client-card');
+
+            cartoes.forEach(cartao => {
+                const nomeCliente = cartao.querySelector('.client-info strong').innerText.toLowerCase();
+                const telCliente = cartao.querySelector('.client-info span').innerText.toLowerCase();
+
+                // Se o nome ou o telefone incluir o que foi digitado, mostra o cartão, senão, esconde
+                if (nomeCliente.includes(termoBusca) || telCliente.includes(termoBusca)) {
+                    cartao.style.display = "block";
+                } else {
+                    cartao.style.display = "none";
+                }
+            });
+        });
+
+        // 3. Botãozinho prático de WhatsApp
+        function abrirWhats(numero, nome) {
+            const mensagem = `Olá ${nome}, tudo bem? Aqui é do salão!`;
+            window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+    </script>
+</body>
+</html>

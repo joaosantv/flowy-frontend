@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>João Vitor - Agendamento</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/perfil.css">
+</head>
+<body style="background-color: #0f172a;">
+
+    <div class="app-container">
+        
+        <header class="public-header">
+            <div class="public-avatar">
+                <span>JV</span>
+            </div>
+            <h1 class="public-name">João Vitor</h1>
+            <p class="public-bio">Especialista em cortes modernos e visagismo. Agende seu horário abaixo! ✂️</p>
+        </header>
+
+        <main class="public-content">
+            
+            <h2 class="section-title-sm">Nossos Serviços</h2>
+            
+            <div class="services-list">
+                <div class="service-card">
+                    <div class="service-details">
+                        <h3>Corte Masculino</h3>
+                        <p>Corte na tesoura ou máquina com finalização.</p>
+                        <span class="service-price">R$ 40,00 • 30 min</span>
+                    </div>
+                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-details">
+                        <h3>Barba Terapia</h3>
+                        <p>Toalha quente, massagem e alinhamento.</p>
+                        <span class="service-price">R$ 35,00 • 30 min</span>
+                    </div>
+                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-details">
+                        <h3>Combo (Corte + Barba)</h3>
+                        <p>O pacote completo para o seu visual.</p>
+                        <span class="service-price">R$ 70,00 • 1h</span>
+                    </div>
+                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
+                </div>
+            </div>
+
+            <h2 class="section-title-sm" style="margin-top: 32px;">Contato</h2>
+
+            <div class="links-list">
+                <button onclick="irParaWhatsApp()" class="social-link whatsapp" style="width: 100%;">
+                    <span class="icon">💬</span> Falar no WhatsApp
+                </button>
+                <button onclick="irParaInstagram()" class="social-link instagram" style="width: 100%;">
+                    <span class="icon">📸</span> Seguir no Instagram
+                </button>
+            </div>
+
+        </main>
+        
+        </div>
+
+    <script>
+        function irParaWhatsApp() {
+            const numeroBackend = "5535999999999"; 
+            const mensagem = "Olá! Vim pelo seu perfil no Flowy e gostaria de tirar uma dúvida.";
+            const linkWhatsApp = `https://wa.me/${numeroBackend}?text=${encodeURIComponent(mensagem)}`;
+            window.open(linkWhatsApp, '_blank');
+        }
+
+        function irParaInstagram() {
+            const userBackend = "seu_usuario_aqui"; 
+            window.open(`https://instagram.com/${userBackend}`, '_blank');
+        }
+    </script>
+</body>
+</html>

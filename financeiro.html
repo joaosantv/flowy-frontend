@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/financeiro.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="dash-header header-financeiro">
+            <a href="dashboard.html" class="btn-voltar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </a>
+            <h1 class="dash-title">Faturamento</h1>
+            <div style="width: 24px;"></div> </header>
+
+        <main class="dash-content">
+            
+            <div class="balance-card">
+                <p>Total recebido em Fevereiro</p>
+                <h2>R$ 2.450,00</h2>
+                <div class="balance-growth">
+                    <span class="trend up">↑ 15%</span> <span>vs. mês passado</span>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <h3>Resumo da Semana</h3>
+                
+                <div class="bar-chart">
+                    <div class="bar-col">
+                        <div class="bar" style="height: 40%;"></div>
+                        <span>Seg</span>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 70%;"></div>
+                        <span>Ter</span>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 50%;"></div>
+                        <span>Qua</span>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 90%;"></div>
+                        <span>Qui</span>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 100%;"></div>
+                        <span>Sex</span>
+                    </div>
+                    <div class="bar-col">
+                        <div class="bar" style="height: 30%;"></div>
+                        <span>Sáb</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title-sm" style="margin-top: 32px; margin-bottom: 16px;">Últimos Pagamentos</h3>
+            
+            <div class="transactions-list">
+                
+                <div class="transaction-item">
+                    <div class="trans-icon">✂️</div>
+                    <div class="trans-info">
+                        <strong>Carlos Eduardo</strong>
+                        <span>Corte & Barba • Hoje, 09:45</span>
+                    </div>
+                    <div class="trans-amount positive">+ R$ 70,00</div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="trans-icon">✨</div>
+                    <div class="trans-info">
+                        <strong>Ana Beatriz</strong>
+                        <span>Coloração • Ontem, 15:30</span>
+                    </div>
+                    <div class="trans-amount positive">+ R$ 150,00</div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="trans-icon">💇‍♂️</div>
+                    <div class="trans-info">
+                        <strong>Pedro Henrique</strong>
+                        <span>Corte Simples • Seg, 18:00</span>
+                    </div>
+                    <div class="trans-amount positive">+ R$ 40,00</div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Início</span>
+            </a>
+            <a href="agenda.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Agenda</span>
+            </a>
+            <a href="produtos.html" class="nav-item">
+                <span class="nav-icon">✂️</span>
+                <span>Serviços</span>
+            </a>
+            <a href="ajustes.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </a>
+            <a href="perfil.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Perfil</span>
+            </a>
+        </nav>
+
+    </div>
+
+</body>
+</html>

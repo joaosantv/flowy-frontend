@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Serviços - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/produtos.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="dash-header">
+            <h1 class="dash-title">Serviços</h1>
+        </header>
+
+        <main class="dash-content">
+            
+            <button class="btn-add-main" id="btn-abrir-form">+ Adicionar Novo Serviço</button>
+
+            <div class="add-service-card" id="form-servico" style="display: none;">
+                <h3 id="titulo-form">Criar Serviço</h3>
+                
+                <div class="form-group">
+                    <label>Nome do Serviço</label>
+                    <input type="text" id="input-nome" placeholder="Ex: Plástica dos Fios">
+                </div>
+
+                <div class="form-group">
+                    <label>Duração</label>
+                    <select class="service-select" id="input-duracao">
+                        <option value="30 minutos">30 minutos</option>
+                        <option value="45 minutos">45 minutos</option>
+                        <option value="1 hora">1 hora</option>
+                        <option value="1h 30min">1h 30min</option>
+                        <option value="2 horas">2 horas</option>
+                    </select>
+                </div>
+
+                <div class="price-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Preço Normal (R$)</label>
+                        <input type="number" id="input-normal" placeholder="0.00" step="0.01">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Preço Promocional (R$)</label>
+                        <input type="number" id="input-promo" placeholder="Opcional" step="0.01">
+                    </div>
+                </div>
+
+                <div class="promo-badge" id="badge-desconto" style="display: none;">
+                    ✨ Desconto de <span id="valor-porcentagem">0</span>% aplicado!
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-cancel" id="btn-cancelar">Cancelar</button>
+                    <button class="btn-save-service" id="btn-salvar">Salvar Serviço</button>
+                </div>
+            </div>
+
+            <h3 class="section-title-sm" style="margin-top: 24px; margin-bottom: 12px;">Catálogo Ativo</h3>
+            
+            <div class="services-list" id="lista-servicos">
+                
+                <div class="product-item" data-nome="Corte & Barba" data-duracao="1 hora" data-normal="70" data-promo="">
+                    <div class="product-info">
+                        <strong>Corte & Barba</strong>
+                        <span class="product-time">⏱️ 1 hora</span>
+                        <span class="product-price">R$ 70,00</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
+                        <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
+                    </div>
+                </div>
+
+                <div class="product-item promo-active" data-nome="Progressiva" data-duracao="2 horas" data-normal="150" data-promo="120">
+                    <div class="product-info">
+                        <strong>Progressiva <span class="tag-promo">-20% OFF</span></strong>
+                        <span class="product-time">⏱️ 2 horas</span>
+                        <div class="price-compare">
+                            <span class="old-price">R$ 150,00</span>
+                            <span class="new-price">R$ 120,00</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
+                        <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="dashboard.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Início</span>
+            </a>
+            <a href="agenda.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Agenda</span>
+            </a>
+            <a href="produtos.html" class="nav-item active">
+                <span class="nav-icon">✂️</span>
+                <span>Serviços</span>
+            </a>
+            <a href="ajustes.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Ajustes</span>
+            </a>
+            <a href="perfil.html" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Perfil</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // Mapeando os elementos da tela
+        const btnAbrirForm = document.getElementById('btn-abrir-form');
+        const formServico = document.getElementById('form-servico');
+        const btnCancelar = document.getElementById('btn-cancelar');
+        const btnSalvar = document.getElementById('btn-salvar');
+        const listaServicos = document.getElementById('lista-servicos');
+
+        const inputNome = document.getElementById('input-nome');
+        const inputDuracao = document.getElementById('input-duracao');
+        const inputNormal = document.getElementById('input-normal');
+        const inputPromo = document.getElementById('input-promo');
+        const badgeDesconto = document.getElementById('badge-desconto');
+        const valorPorcentagem = document.getElementById('valor-porcentagem');
+        const tituloForm = document.getElementById('titulo-form');
+
+        let cartaoSendoEditado = null; // Variável para saber se estamos criando ou editando
+
+        // 1. Mostrar e Esconder Formulário
+        btnAbrirForm.addEventListener('click', () => {
+            limparFormulario();
+            formServico.style.display = 'block';
+            btnAbrirForm.style.display = 'none';
+        });
+
+        btnCancelar.addEventListener('click', () => {
+            formServico.style.display = 'none';
+            btnAbrirForm.style.display = 'block';
+            limparFormulario();
+        });
+
+        // 2. Calcular Desconto Automático
+        function calcularDesconto() {
+            const normal = parseFloat(inputNormal.value);
+            const promo = parseFloat(inputPromo.value);
+
+            if (normal > 0 && promo > 0 && promo < normal) {
+                // Matemática do desconto
+                const desconto = Math.round(((normal - promo) / normal) * 100);
+                valorPorcentagem.textContent = desconto;
+                badgeDesconto.style.display = 'block';
+            } else {
+                badgeDesconto.style.display = 'none';
+            }
+        }
+
+        // Fica "ouvindo" os campos de preço para calcular na hora que o usuário digita
+        inputNormal.addEventListener('input', calcularDesconto);
+        inputPromo.addEventListener('input', calcularDesconto);
+
+        // 3. Salvar (Criar ou Atualizar)
+        btnSalvar.addEventListener('click', () => {
+            const nome = inputNome.value.trim();
+            const duracao = inputDuracao.value;
+            const normal = parseFloat(inputNormal.value);
+            const promo = parseFloat(inputPromo.value);
+
+            // Validação simples
+            if (nome === '' || isNaN(normal)) {
+                alert('Por favor, preencha o nome do serviço e o preço normal!');
+                return;
+            }
+
+            // Transforma o número em formato de dinheiro (R$ 00,00)
+            const formatarMoeda = (valor) => `R$ ${valor.toFixed(2).replace('.', ',')}`;
+
+            let htmlCartao = '';
+            let temPromo = !isNaN(promo) && promo > 0 && promo < normal;
+
+            if (temPromo) {
+                const desconto = Math.round(((normal - promo) / normal) * 100);
+                htmlCartao = `
+                    <div class="product-info">
+                        <strong>${nome} <span class="tag-promo">-${desconto}% OFF</span></strong>
+                        <span class="product-time">⏱️ ${duracao}</span>
+                        <div class="price-compare">
+                            <span class="old-price">${formatarMoeda(normal)}</span>
+                            <span class="new-price">${formatarMoeda(promo)}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                htmlCartao = `
+                    <div class="product-info">
+                        <strong>${nome}</strong>
+                        <span class="product-time">⏱️ ${duracao}</span>
+                        <span class="product-price">${formatarMoeda(normal)}</span>
+                    </div>
+                `;
+            }
+
+            // Os botões de ação (Lixeira e Lápis)
+            htmlCartao += `
+                <div class="product-actions">
+                    <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
+                    <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
+                </div>
+            `;
+
+            if (cartaoSendoEditado) {
+                // Atualizando um serviço existente
+                cartaoSendoEditado.innerHTML = htmlCartao;
+                // Atualiza os "dados ocultos" para futuras edições
+                cartaoSendoEditado.dataset.nome = nome;
+                cartaoSendoEditado.dataset.duracao = duracao;
+                cartaoSendoEditado.dataset.normal = normal;
+                cartaoSendoEditado.dataset.promo = isNaN(promo) ? '' : promo;
+                
+                if(temPromo) {
+                    cartaoSendoEditado.classList.add('promo-active');
+                } else {
+                    cartaoSendoEditado.classList.remove('promo-active');
+                }
+
+            } else {
+                // Criando um novo serviço
+                const novoCartao = document.createElement('div');
+                novoCartao.className = temPromo ? 'product-item promo-active' : 'product-item';
+                novoCartao.innerHTML = htmlCartao;
+                
+                // Salva os dados ocultos no HTML para quando formos editar
+                novoCartao.dataset.nome = nome;
+                novoCartao.dataset.duracao = duracao;
+                novoCartao.dataset.normal = normal;
+                novoCartao.dataset.promo = isNaN(promo) ? '' : promo;
+
+                listaServicos.appendChild(novoCartao);
+            }
+
+            // Fecha form e limpa tudo
+            formServico.style.display = 'none';
+            btnAbrirForm.style.display = 'block';
+            limparFormulario();
+        });
+
+        // 4. Deletar Serviço
+        function deletarServico(botaoClicado) {
+            if(confirm('Tem certeza que deseja apagar este serviço?')) {
+                const cartao = botaoClicado.closest('.product-item');
+                cartao.remove();
+            }
+        }
+
+        // 5. Editar Serviço
+        function editarServico(botaoClicado) {
+            cartaoSendoEditado = botaoClicado.closest('.product-item');
+            
+            // Puxa os dados salvos ocultos
+            inputNome.value = cartaoSendoEditado.dataset.nome;
+            inputDuracao.value = cartaoSendoEditado.dataset.duracao;
+            inputNormal.value = cartaoSendoEditado.dataset.normal;
+            inputPromo.value = cartaoSendoEditado.dataset.promo;
+
+            tituloForm.innerText = "Editar Serviço";
+            btnSalvar.innerText = "Atualizar";
+            
+            calcularDesconto();
+
+            formServico.style.display = 'block';
+            btnAbrirForm.style.display = 'none';
+        }
+
+        // Função extra para limpar as coisas
+        function limparFormulario() {
+            inputNome.value = '';
+            inputDuracao.value = '30 minutos';
+            inputNormal.value = '';
+            inputPromo.value = '';
+            badgeDesconto.style.display = 'none';
+            tituloForm.innerText = "Criar Serviço";
+            btnSalvar.innerText = "Salvar Serviço";
+            cartaoSendoEditado = null;
+        }
+
+    </script>
+</body>
+</html>

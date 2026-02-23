@@ -1,0 +1,33 @@
+.app-footer {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+}
+
+.btn-entrar {
+    display: inline-block;
+    background-color: transparent;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-entrar:hover {
+    background-color: #ffffff;
+    color: #1a2942;
+}
+
+.home-indicator {
+    width: 120px;
+    height: 4px;
+    background-color: #ffffff;
+    border-radius: 2px;
+    margin-bottom: 8px;
+}

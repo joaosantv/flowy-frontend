@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redefinir Senha - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <main class="login-content" style="justify-content: center;">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <span style="font-size: 40px;">🔒</span>
+            </div>
+            
+            <h1 class="login-title">Criar nova senha</h1>
+            <p class="login-subtitle">Sua nova senha deve ser diferente das senhas usadas anteriormente.</p>
+
+            <form class="login-form">
+                <div class="input-group">
+                    <label for="new-password">Nova senha</label>
+                    <input type="password" id="new-password" placeholder="Mínimo 5 caracteres (letras e números)" required>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <label for="confirm-password">Confirmar nova senha</label>
+                    <input type="password" id="confirm-password" placeholder="Digite a senha novamente" required>
+                    <span id="erro-senha" style="color: #ef4444; font-size: 12px; margin-top: 6px; display: none;">As senhas não coincidem!</span>
+                </div>
+
+                <button type="button" id="btn-redefinir" class="btn-submit">Redefinir Senha</button>
+            </form>
+        </main>
+
+        <footer class="login-footer">
+            <p>Lembrou da senha antiga? <a href="login.html" class="register-link">Voltar ao Login</a></p>
+        </footer>
+
+    </div>
+
+    <script>
+        const btnRedefinir = document.getElementById('btn-redefinir');
+        const inputNovaSenha = document.getElementById('new-password');
+        const inputConfirmar = document.getElementById('confirm-password');
+        const msgErro = document.getElementById('erro-senha');
+
+        btnRedefinir.addEventListener('click', () => {
+            const senha = inputNovaSenha.value;
+            const confirmar = inputConfirmar.value;
+
+            // 1. Esconde a mensagem de erro caso ela estivesse aparecendo de uma tentativa anterior
+            msgErro.style.display = 'none';
+            inputConfirmar.style.borderColor = "rgba(255, 255, 255, 0.1)";
+
+            // 2. Regra de Senha Forte
+            const regraSenha = /^(?=.*[a-zA-Z])(?=.*\d).{5,}$/;
+            if (!regraSenha.test(senha)) {
+                alert("A senha deve ter no mínimo 5 caracteres e conter letras e números.");
+                inputNovaSenha.style.borderColor = "#ef4444";
+                return; // Para tudo
+            } else {
+                inputNovaSenha.style.borderColor = "rgba(255, 255, 255, 0.1)"; // Volta ao normal
+            }
+
+            // 3. Verifica se as senhas batem
+            if (senha !== confirmar) {
+                msgErro.style.display = 'block'; // Mostra o textinho vermelho
+                inputConfirmar.style.borderColor = "#ef4444";
+                return; // Para tudo
+            }
+
+            // 4. Se chegou aqui, passou em todos os testes! Simula o Back-end salvando:
+            const textoOriginal = btnRedefinir.innerText;
+            btnRedefinir.innerText = 'Atualizando...';
+            btnRedefinir.style.opacity = '0.7';
+
+            setTimeout(() => {
+                btnRedefinir.innerText = 'Senha alterada! ✓';
+                btnRedefinir.style.backgroundColor = '#10b981'; 
+                btnRedefinir.style.opacity = '1';
+                
+                // Manda de volta pro login para ele entrar com a senha nova
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }, 1500);
+        });
+    </script>
+
+</body>
+</html>

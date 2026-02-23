@@ -1,0 +1,52 @@
+/* --- Calendário Horizontal --- */
+.calendar-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 8px 0;
+    margin-bottom: 8px;
+}
+
+/* Esconde a barra de rolagem mas permite o deslize do dedo */
+.calendar-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.date-box {
+    flex-shrink: 0;
+    width: 60px;
+    height: 75px;
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.day-name {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.day-number {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Quando o dia está selecionado */
+.date-box.active {
+    background-color: #2563eb;
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.date-box.active .day-name {
+    color: #bfdbfe;
+}

@@ -1,0 +1,185 @@
+/* --- Cabeçalho --- */
+.header-clientes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-voltar {
+    color: #ffffff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin-left: -8px;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.btn-voltar:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* --- Barra de Pesquisa --- */
+.search-container {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+}
+
+.search-container input {
+    width: 100%;
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 14px 14px 14px 40px;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+.search-container input:focus {
+    border-color: #3b82f6;
+}
+
+/* --- Cartões de Clientes --- */
+.clients-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
+}
+
+.client-card {
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    overflow: hidden; /* Esconde o conteúdo que transbordar */
+    transition: all 0.3s ease;
+}
+
+.client-header {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.client-avatar {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    margin-right: 14px;
+    flex-shrink: 0;
+}
+
+.client-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.client-info strong {
+    color: #f8fafc;
+    font-size: 16px;
+    margin-bottom: 2px;
+}
+
+.client-info span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.client-arrow {
+    color: #64748b;
+    font-size: 12px;
+    transition: transform 0.3s ease;
+}
+
+/* --- Histórico Escondido --- */
+.client-history {
+    max-height: 0;
+    opacity: 0;
+    padding: 0 16px;
+    transition: all 0.3s ease;
+    background-color: #0f172a;
+}
+
+/* Quando o cartão ganha a classe 'open' no JS, ele revela o histórico */
+.client-card.open .client-history {
+    max-height: 500px; /* Um valor alto o suficiente para caber o conteúdo */
+    opacity: 1;
+    padding: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.history-item:last-of-type {
+    border-bottom: none;
+    margin-bottom: 12px;
+}
+
+.history-date {
+    color: #94a3b8;
+    font-size: 13px;
+    width: 90px;
+}
+
+.history-service {
+    color: #f8fafc;
+    font-size: 14px;
+    flex: 1;
+    font-weight: 500;
+}
+
+.history-price {
+    color: #10b981; /* Verde */
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Botão de WhatsApp pequeno dentro do card */
+.btn-whatsapp-sm {
+    width: 100%;
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 8px;
+}
+
+.btn-whatsapp-sm:hover {
+    background-color: #10b981;
+    color: #ffffff;
+}

@@ -1,0 +1,402 @@
+/* =========================================
+   BASE DA LANDING PAGE
+   ========================================= */
+.landing-body {
+    background-color: #020617;
+    color: #f8fafc;
+    overflow-x: hidden;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    display: block !important; /* <--- A MÁGICA QUE CONSERTA TUDO! Força a página a ir para baixo */
+}
+
+/* --- Cabeçalho --- */
+.landing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -1px;
+}
+
+.landing-nav {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.btn-login-outline {
+    color: #f8fafc;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.btn-login-outline:hover {
+    color: #3b82f6;
+}
+
+.btn-cta-sm {
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-cta-sm:hover {
+    background-color: #1d4ed8;
+}
+
+/* =========================================
+   HERO SECTION (O Topo da Página)
+   ========================================= */
+.hero-section {
+    text-align: center;
+    padding: 80px 5% 40px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-title {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    letter-spacing: -2px;
+}
+
+.text-highlight {
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 40px;
+}
+
+.hero-buttons {
+    margin-bottom: 60px;
+}
+
+.btn-cta-lg {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 18px 40px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-cta-lg:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(37, 99, 235, 0.6);
+}
+
+/* --- Falso Sistema (Mockup Flutuante) --- */
+.hero-mockup {
+    background-color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    text-align: left;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.mockup-header {
+    background-color: #1e293b;
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dot {
+    width: 12px; height: 12px; border-radius: 50%;
+}
+.dot.red { background-color: #ef4444; }
+.dot.yellow { background-color: #f59e0b; }
+.dot.green { background-color: #10b981; }
+
+.mockup-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mockup-item {
+    background-color: #1e293b;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+/* =========================================
+   SESSÃO DE BENEFÍCIOS
+   ========================================= */
+.benefits-section {
+    padding: 80px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 48px;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+}
+
+.benefit-card {
+    background-color: #0f172a;
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.benefit-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(59, 130, 246, 0.3);
+}
+
+.benefit-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.benefit-card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.benefit-card p {
+    color: #94a3b8;
+    line-height: 1.5;
+    font-size: 15px;
+}
+
+/* =========================================
+   SESSÃO DE PREÇOS (Checkout)
+   ========================================= */
+.pricing-section {
+    padding: 80px 5%;
+    background: linear-gradient(to bottom, #020617, #0f172a);
+}
+
+.pricing-card {
+    background-color: #1e293b;
+    max-width: 400px;
+    margin: 0 auto;
+    border-radius: 24px;
+    padding: 40px;
+    border: 2px solid #3b82f6;
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.2);
+    position: relative;
+}
+
+.pricing-header {
+    text-align: center;
+    margin-bottom: 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 24px;
+}
+
+.pricing-header h3 {
+    font-size: 20px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+}
+
+.price {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    color: #ffffff;
+}
+
+.currency { font-size: 24px; font-weight: 600; margin-right: 4px; }
+.amount { font-size: 64px; font-weight: 800; letter-spacing: -2px; }
+.period { font-size: 16px; color: #94a3b8; margin-left: 4px; }
+
+.pricing-features {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 32px;
+}
+
+.pricing-features li {
+    padding: 12px 0;
+    color: #e2e8f0;
+    font-size: 15px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+.btn-pricing {
+    display: block;
+    text-align: center;
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-pricing:hover { 
+    background-color: #1d4ed8; 
+}
+
+/* =========================================
+   COMO FUNCIONA (Passo a Passo)
+   ========================================= */
+.steps-section {
+    padding: 80px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: #020617;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 32px;
+}
+
+.step-card {
+    background-color: #0f172a;
+    padding: 40px 32px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+}
+
+.step-number {
+    width: 48px;
+    height: 48px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 24px;
+    font-weight: 800;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 24px auto;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+}
+
+.step-card h3 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: #f8fafc;
+}
+
+.step-card p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+/* =========================================
+   FAQ (Perguntas Frequentes)
+   ========================================= */
+.faq-section {
+    padding: 80px 5%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.faq-item {
+    background-color: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.3s;
+}
+
+.faq-item:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+}
+
+.faq-item h3 {
+    font-size: 18px;
+    color: #f8fafc;
+    margin-bottom: 12px;
+}
+
+.faq-item p {
+    color: #94a3b8;
+    line-height: 1.6;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* =========================================
+   RODAPÉ E RESPONSIVIDADE
+   ========================================= */
+.landing-footer {
+    text-align: center;
+    padding: 40px 5%;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Ajustes para ecrãs de telemóvel */
+@media (max-width: 600px) {
+    .hero-title { 
+        font-size: 36px; 
+    }
+    .amount { 
+        font-size: 48px; 
+    }
+    .landing-header { 
+        flex-direction: column; 
+        gap: 16px; 
+    }
+    .benefits-grid, .steps-grid {
+        grid-template-columns: 1fr; /* Um cartão por linha no telemóvel */
+    }
+}
