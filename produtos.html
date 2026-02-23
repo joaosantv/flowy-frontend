@@ -34,11 +34,11 @@
                 <div class="form-group">
                     <label>Duração</label>
                     <select class="service-select" id="input-duracao">
-                        <option value="30 minutos">30 minutos</option>
-                        <option value="45 minutos">45 minutos</option>
-                        <option value="1 hora">1 hora</option>
-                        <option value="1h 30min">1h 30min</option>
-                        <option value="2 horas">2 horas</option>
+                        <option value="30">30 minutos</option>
+                        <option value="45">45 minutos</option>
+                        <option value="60">1 hora</option>
+                        <option value="90">1h 30min</option>
+                        <option value="120">2 horas</option>
                     </select>
                 </div>
 
@@ -47,14 +47,10 @@
                         <label>Preço Normal (R$)</label>
                         <input type="number" id="input-normal" placeholder="0.00" step="0.01">
                     </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label>Preço Promocional (R$)</label>
-                        <input type="number" id="input-promo" placeholder="Opcional" step="0.01">
+                    <div class="form-group" style="flex: 1; opacity: 0.5;">
+                        <label>Preço Promocional (Em breve)</label>
+                        <input type="number" id="input-promo" placeholder="Desativado" disabled>
                     </div>
-                </div>
-
-                <div class="promo-badge" id="badge-desconto" style="display: none;">
-                    ✨ Desconto de <span id="valor-porcentagem">0</span>% aplicado!
                 </div>
 
                 <div class="action-buttons">
@@ -66,34 +62,7 @@
             <h3 class="section-title-sm" style="margin-top: 24px; margin-bottom: 12px;">Catálogo Ativo</h3>
             
             <div class="services-list" id="lista-servicos">
-                
-                <div class="product-item" data-nome="Corte & Barba" data-duracao="1 hora" data-normal="70" data-promo="">
-                    <div class="product-info">
-                        <strong>Corte & Barba</strong>
-                        <span class="product-time">⏱️ 1 hora</span>
-                        <span class="product-price">R$ 70,00</span>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
-                        <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
-                    </div>
-                </div>
-
-                <div class="product-item promo-active" data-nome="Progressiva" data-duracao="2 horas" data-normal="150" data-promo="120">
-                    <div class="product-info">
-                        <strong>Progressiva <span class="tag-promo">-20% OFF</span></strong>
-                        <span class="product-time">⏱️ 2 horas</span>
-                        <div class="price-compare">
-                            <span class="old-price">R$ 150,00</span>
-                            <span class="new-price">R$ 120,00</span>
-                        </div>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
-                        <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
-                    </div>
-                </div>
-
+                <p style="text-align: center; color: #64748b; padding: 20px;">Carregando serviços...</p>
             </div>
 
         </main>
@@ -123,24 +92,29 @@
     </div>
 
     <script>
-        // Mapeando os elementos da tela
+        // ==========================================
+        // 1. CADEADO DE SEGURANÇA E VARIÁVEIS GERAIS
+        // ==========================================
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        if (!usuarioLogado) {
+            window.location.href = 'login.html';
+        }
+
         const btnAbrirForm = document.getElementById('btn-abrir-form');
         const formServico = document.getElementById('form-servico');
         const btnCancelar = document.getElementById('btn-cancelar');
         const btnSalvar = document.getElementById('btn-salvar');
         const listaServicos = document.getElementById('lista-servicos');
+        const tituloForm = document.getElementById('titulo-form');
 
         const inputNome = document.getElementById('input-nome');
         const inputDuracao = document.getElementById('input-duracao');
         const inputNormal = document.getElementById('input-normal');
-        const inputPromo = document.getElementById('input-promo');
-        const badgeDesconto = document.getElementById('badge-desconto');
-        const valorPorcentagem = document.getElementById('valor-porcentagem');
-        const tituloForm = document.getElementById('titulo-form');
 
-        let cartaoSendoEditado = null; // Variável para saber se estamos criando ou editando
+        // Essa variável guarda o ID do serviço se estivermos editando!
+        let servicoSendoEditadoId = null;
 
-        // 1. Mostrar e Esconder Formulário
+        // Mostrar/Esconder form
         btnAbrirForm.addEventListener('click', () => {
             limparFormulario();
             formServico.style.display = 'block';
@@ -153,148 +127,168 @@
             limparFormulario();
         });
 
-        // 2. Calcular Desconto Automático
-        function calcularDesconto() {
-            const normal = parseFloat(inputNormal.value);
-            const promo = parseFloat(inputPromo.value);
+        function limparFormulario() {
+            servicoSendoEditadoId = null;
+            tituloForm.innerText = "Criar Serviço";
+            btnSalvar.innerText = "Salvar Serviço";
+            inputNome.value = '';
+            inputDuracao.value = '30';
+            inputNormal.value = '';
+        }
 
-            if (normal > 0 && promo > 0 && promo < normal) {
-                // Matemática do desconto
-                const desconto = Math.round(((normal - promo) / normal) * 100);
-                valorPorcentagem.textContent = desconto;
-                badgeDesconto.style.display = 'block';
-            } else {
-                badgeDesconto.style.display = 'none';
+        // ==========================================
+        // 2. BUSCAR E DESENHAR SERVIÇOS
+        // ==========================================
+        async function carregarServicos() {
+            try {
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/servicos/${usuarioLogado.id}`);
+                const servicos = await resposta.json();
+
+                listaServicos.innerHTML = ''; 
+
+                if (servicos.length === 0) {
+                    listaServicos.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: #64748b; border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
+                            Nenhum serviço cadastrado ainda. Crie o seu primeiro!
+                        </div>
+                    `;
+                    return;
+                }
+
+                servicos.forEach(servico => {
+                    const precoFormatado = `R$ ${servico.preco.toFixed(2).replace('.', ',')}`;
+                    
+                    let textoTempo = `${servico.duracaoMinutos} min`;
+                    if (servico.duracaoMinutos === 60) textoTempo = "1 hora";
+                    if (servico.duracaoMinutos === 90) textoTempo = "1h 30min";
+                    if (servico.duracaoMinutos === 120) textoTempo = "2 horas";
+
+                    // Note que agora injetamos os dados reais nas funções de Editar e Deletar
+                    listaServicos.innerHTML += `
+                        <div class="product-item">
+                            <div class="product-info">
+                                <strong>${servico.nome}</strong>
+                                <span class="product-time">⏱️ ${textoTempo}</span>
+                                <span class="product-price">${precoFormatado}</span>
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn-icon edit" onclick="prepararEdicao('${servico.id}', '${servico.nome}', '${servico.duracaoMinutos}', '${servico.preco}')">✏️</button>
+                                <button class="btn-icon delete" onclick="deletarServico('${servico.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (erro) {
+                console.error("Erro ao carregar serviços:", erro);
+                listaServicos.innerHTML = '<p style="color: #ef4444; text-align: center;">Erro ao carregar catálogo.</p>';
             }
         }
 
-        // Fica "ouvindo" os campos de preço para calcular na hora que o usuário digita
-        inputNormal.addEventListener('input', calcularDesconto);
-        inputPromo.addEventListener('input', calcularDesconto);
+        carregarServicos();
 
-        // 3. Salvar (Criar ou Atualizar)
-        btnSalvar.addEventListener('click', () => {
-            const nome = inputNome.value.trim();
-            const duracao = inputDuracao.value;
-            const normal = parseFloat(inputNormal.value);
-            const promo = parseFloat(inputPromo.value);
+        // ==========================================
+        // 3. SALVAR (CRIAR OU ATUALIZAR)
+        // ==========================================
+        btnSalvar.addEventListener('click', async () => {
+            const nomeDigitado = inputNome.value.trim();
+            const duracaoMinutos = inputDuracao.value;
+            const precoNormal = parseFloat(inputNormal.value);
 
-            // Validação simples
-            if (nome === '' || isNaN(normal)) {
-                alert('Por favor, preencha o nome do serviço e o preço normal!');
+            if (nomeDigitado === '' || isNaN(precoNormal)) {
+                alert('Por favor, preencha o nome e o preço!');
                 return;
             }
 
-            // Transforma o número em formato de dinheiro (R$ 00,00)
-            const formatarMoeda = (valor) => `R$ ${valor.toFixed(2).replace('.', ',')}`;
+            btnSalvar.innerText = 'Salvando...';
+            btnSalvar.disabled = true;
 
-            let htmlCartao = '';
-            let temPromo = !isNaN(promo) && promo > 0 && promo < normal;
+            try {
+                // Se a variável "servicoSendoEditadoId" tem alguma coisa, a gente Edita (PUT). 
+                // Se ela está vazia (null), a gente Cria (POST).
+                let urlAPI = 'https://flowy-backend-qk6s.onrender.com/api/servicos';
+                let metodo = 'POST';
+                let corpoRequisicao = {
+                    nome: nomeDigitado,
+                    preco: precoNormal,
+                    duracaoMinutos: duracaoMinutos,
+                    profissionalId: usuarioLogado.id // Essencial para criar
+                };
 
-            if (temPromo) {
-                const desconto = Math.round(((normal - promo) / normal) * 100);
-                htmlCartao = `
-                    <div class="product-info">
-                        <strong>${nome} <span class="tag-promo">-${desconto}% OFF</span></strong>
-                        <span class="product-time">⏱️ ${duracao}</span>
-                        <div class="price-compare">
-                            <span class="old-price">${formatarMoeda(normal)}</span>
-                            <span class="new-price">${formatarMoeda(promo)}</span>
-                        </div>
-                    </div>
-                `;
-            } else {
-                htmlCartao = `
-                    <div class="product-info">
-                        <strong>${nome}</strong>
-                        <span class="product-time">⏱️ ${duracao}</span>
-                        <span class="product-price">${formatarMoeda(normal)}</span>
-                    </div>
-                `;
-            }
-
-            // Os botões de ação (Lixeira e Lápis)
-            htmlCartao += `
-                <div class="product-actions">
-                    <button class="btn-icon edit" onclick="editarServico(this)">✏️</button>
-                    <button class="btn-icon delete" onclick="deletarServico(this)">🗑️</button>
-                </div>
-            `;
-
-            if (cartaoSendoEditado) {
-                // Atualizando um serviço existente
-                cartaoSendoEditado.innerHTML = htmlCartao;
-                // Atualiza os "dados ocultos" para futuras edições
-                cartaoSendoEditado.dataset.nome = nome;
-                cartaoSendoEditado.dataset.duracao = duracao;
-                cartaoSendoEditado.dataset.normal = normal;
-                cartaoSendoEditado.dataset.promo = isNaN(promo) ? '' : promo;
-                
-                if(temPromo) {
-                    cartaoSendoEditado.classList.add('promo-active');
-                } else {
-                    cartaoSendoEditado.classList.remove('promo-active');
+                if (servicoSendoEditadoId) {
+                    urlAPI = `https://flowy-backend-qk6s.onrender.com/api/servicos/${servicoSendoEditadoId}`;
+                    metodo = 'PUT';
+                    // Para editar, não precisamos mandar o profissionalId de novo
+                    corpoRequisicao = {
+                        nome: nomeDigitado,
+                        preco: precoNormal,
+                        duracaoMinutos: duracaoMinutos
+                    };
                 }
 
-            } else {
-                // Criando um novo serviço
-                const novoCartao = document.createElement('div');
-                novoCartao.className = temPromo ? 'product-item promo-active' : 'product-item';
-                novoCartao.innerHTML = htmlCartao;
-                
-                // Salva os dados ocultos no HTML para quando formos editar
-                novoCartao.dataset.nome = nome;
-                novoCartao.dataset.duracao = duracao;
-                novoCartao.dataset.normal = normal;
-                novoCartao.dataset.promo = isNaN(promo) ? '' : promo;
+                const resposta = await fetch(urlAPI, {
+                    method: metodo,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(corpoRequisicao)
+                });
 
-                listaServicos.appendChild(novoCartao);
+                if (resposta.ok) {
+                    formServico.style.display = 'none';
+                    btnAbrirForm.style.display = 'block';
+                    limparFormulario();
+                    carregarServicos(); 
+                } else {
+                    alert('Erro ao processar o serviço.');
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+                alert("Erro de conexão com o servidor.");
+            } finally {
+                btnSalvar.disabled = false;
             }
-
-            // Fecha form e limpa tudo
-            formServico.style.display = 'none';
-            btnAbrirForm.style.display = 'block';
-            limparFormulario();
         });
 
-        // 4. Deletar Serviço
-        function deletarServico(botaoClicado) {
-            if(confirm('Tem certeza que deseja apagar este serviço?')) {
-                const cartao = botaoClicado.closest('.product-item');
-                cartao.remove();
+        // ==========================================
+        // 4. FUNÇÕES DE DELETAR E PREPARAR EDIÇÃO
+        // ==========================================
+        window.deletarServico = async function(id) {
+            if (!confirm('Tem certeza que deseja apagar este serviço? Essa ação não pode ser desfeita.')) {
+                return;
             }
-        }
 
-        // 5. Editar Serviço
-        function editarServico(botaoClicado) {
-            cartaoSendoEditado = botaoClicado.closest('.product-item');
-            
-            // Puxa os dados salvos ocultos
-            inputNome.value = cartaoSendoEditado.dataset.nome;
-            inputDuracao.value = cartaoSendoEditado.dataset.duracao;
-            inputNormal.value = cartaoSendoEditado.dataset.normal;
-            inputPromo.value = cartaoSendoEditado.dataset.promo;
+            try {
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/servicos/${id}`, {
+                    method: 'DELETE'
+                });
 
+                if (resposta.ok) {
+                    carregarServicos(); // Recarrega a lista sem o serviço apagado
+                } else {
+                    alert('Erro ao tentar apagar o serviço.');
+                }
+            } catch (erro) {
+                console.error('Erro ao apagar:', erro);
+                alert('Erro de conexão com o servidor.');
+            }
+        };
+
+        window.prepararEdicao = function(id, nome, duracao, preco) {
+            // Puxa os dados para o formulário
+            servicoSendoEditadoId = id;
+            inputNome.value = nome;
+            inputDuracao.value = duracao;
+            inputNormal.value = preco;
+
+            // Muda o visual para "Modo de Edição"
             tituloForm.innerText = "Editar Serviço";
-            btnSalvar.innerText = "Atualizar";
+            btnSalvar.innerText = "Atualizar Serviço";
             
-            calcularDesconto();
-
             formServico.style.display = 'block';
             btnAbrirForm.style.display = 'none';
-        }
-
-        // Função extra para limpar as coisas
-        function limparFormulario() {
-            inputNome.value = '';
-            inputDuracao.value = '30 minutos';
-            inputNormal.value = '';
-            inputPromo.value = '';
-            badgeDesconto.style.display = 'none';
-            tituloForm.innerText = "Criar Serviço";
-            btnSalvar.innerText = "Salvar Serviço";
-            cartaoSendoEditado = null;
-        }
+            
+            // Rola a tela pra cima para o usuário ver o formulário
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
 
     </script>
 </body>

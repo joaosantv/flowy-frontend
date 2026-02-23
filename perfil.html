@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>João Vitor - Agendamento</title>
+    <title>Agendamento - Flowy</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
@@ -12,76 +12,131 @@
 </head>
 <body style="background-color: #0f172a;">
 
-    <div class="app-container">
+    <div class="app-container" id="container-vitrine" style="display: none;">
         
         <header class="public-header">
             <div class="public-avatar">
-                <span>JV</span>
+                <span id="vitrine-iniciais">...</span>
             </div>
-            <h1 class="public-name">João Vitor</h1>
-            <p class="public-bio">Especialista em cortes modernos e visagismo. Agende seu horário abaixo! ✂️</p>
+            <h1 class="public-name" id="vitrine-nome">Carregando...</h1>
+            <p class="public-bio">Agende seu horário abaixo! ✂️</p>
         </header>
 
         <main class="public-content">
-            
             <h2 class="section-title-sm">Nossos Serviços</h2>
             
-            <div class="services-list">
-                <div class="service-card">
-                    <div class="service-details">
-                        <h3>Corte Masculino</h3>
-                        <p>Corte na tesoura ou máquina com finalização.</p>
-                        <span class="service-price">R$ 40,00 • 30 min</span>
-                    </div>
-                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
-                </div>
-
-                <div class="service-card">
-                    <div class="service-details">
-                        <h3>Barba Terapia</h3>
-                        <p>Toalha quente, massagem e alinhamento.</p>
-                        <span class="service-price">R$ 35,00 • 30 min</span>
-                    </div>
-                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
-                </div>
-
-                <div class="service-card">
-                    <div class="service-details">
-                        <h3>Combo (Corte + Barba)</h3>
-                        <p>O pacote completo para o seu visual.</p>
-                        <span class="service-price">R$ 70,00 • 1h</span>
-                    </div>
-                    <button class="btn-book" onclick="window.location.href='agendamento.html'">Agendar</button>
-                </div>
+            <div class="services-list" id="lista-servicos-vitrine">
+                <p style="text-align: center; color: #94a3b8;">Carregando catálogo...</p>
             </div>
 
             <h2 class="section-title-sm" style="margin-top: 32px;">Contato</h2>
 
             <div class="links-list">
-                <button onclick="irParaWhatsApp()" class="social-link whatsapp" style="width: 100%;">
+                <button id="btn-whatsapp" class="social-link whatsapp" style="width: 100%;">
                     <span class="icon">💬</span> Falar no WhatsApp
                 </button>
-                <button onclick="irParaInstagram()" class="social-link instagram" style="width: 100%;">
+                <button id="btn-instagram" class="social-link instagram" style="width: 100%; display: none;">
                     <span class="icon">📸</span> Seguir no Instagram
                 </button>
             </div>
-
         </main>
-        
-        </div>
+    </div>
+
+    <div id="tela-erro" style="display: none; text-align: center; padding: 50px 20px; color: white;">
+        <h1>😕 Ops!</h1>
+        <p>Não encontramos a página deste salão.</p>
+        <p style="font-size: 14px; color: #94a3b8; margin-top: 10px;">Verifique se o link está correto.</p>
+    </div>
 
     <script>
-        function irParaWhatsApp() {
-            const numeroBackend = "5535999999999"; 
-            const mensagem = "Olá! Vim pelo seu perfil no Flowy e gostaria de tirar uma dúvida.";
-            const linkWhatsApp = `https://wa.me/${numeroBackend}?text=${encodeURIComponent(mensagem)}`;
-            window.open(linkWhatsApp, '_blank');
+        // 1. Pega o ID que está na barra de endereço (Ex: ?id=12345)
+        const parametrosDaUrl = new URLSearchParams(window.location.search);
+        const idProfissional = parametrosDaUrl.get('id');
+
+        // Se o cara tentar entrar sem ID, a gente tenta pegar o ID dele mesmo da memória (pra ele poder ver como ficou a própria página)
+        let idParaBuscar = idProfissional;
+        if (!idParaBuscar) {
+            const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+            if (usuarioLogado) {
+                idParaBuscar = usuarioLogado.id;
+            }
         }
 
-        function irParaInstagram() {
-            const userBackend = "seu_usuario_aqui"; 
-            window.open(`https://instagram.com/${userBackend}`, '_blank');
+        async function carregarVitrine() {
+            if (!idParaBuscar) {
+                document.getElementById('tela-erro').style.display = 'block';
+                return;
+            }
+
+            try {
+                // Bate na rota nova que criamos!
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/vitrine/${idParaBuscar}`);
+                
+                if (!resposta.ok) throw new Error("Não encontrado");
+                
+                const dados = await resposta.json();
+
+                // 2. Preenche o Cabeçalho
+                document.getElementById('vitrine-nome').innerText = dados.nomeSalao || dados.nome;
+                document.getElementById('vitrine-iniciais').innerText = (dados.nomeSalao || dados.nome).charAt(0).toUpperCase();
+
+                // 3. Preenche os Botões de Contato
+                const btnWhats = document.getElementById('btn-whatsapp');
+                btnWhats.onclick = () => {
+                    const numero = dados.telefone.replace(/\D/g, ''); // Tira a máscara para o link funcionar
+                    const msg = encodeURIComponent(`Olá! Vim pela sua página no Flowy e gostaria de tirar uma dúvida.`);
+                    window.open(`https://wa.me/55${numero}?text=${msg}`, '_blank');
+                };
+
+                const btnInsta = document.getElementById('btn-instagram');
+                if (dados.instagram) {
+                    btnInsta.style.display = 'block';
+                    btnInsta.onclick = () => {
+                        let user = dados.instagram.replace('@', ''); // Tira o @ se a pessoa tiver colocado
+                        window.open(`https://instagram.com/${user}`, '_blank');
+                    };
+                }
+
+                // 4. Desenha os Serviços Dinamicamente
+                const divServicos = document.getElementById('lista-servicos-vitrine');
+                divServicos.innerHTML = ''; // Limpa a mensagem de carregando
+
+                if (dados.servicos.length === 0) {
+                    divServicos.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Nenhum serviço disponível no momento.</p>`;
+                } else {
+                    dados.servicos.forEach(servico => {
+                        const preco = `R$ ${servico.preco.toFixed(2).replace('.', ',')}`;
+                        
+                        // Formata o tempo
+                        let tempo = `${servico.duracaoMinutos} min`;
+                        if (servico.duracaoMinutos === 60) tempo = "1h";
+                        if (servico.duracaoMinutos === 90) tempo = "1h 30min";
+                        if (servico.duracaoMinutos === 120) tempo = "2h";
+
+                        // A mágica: O botão "Agendar" já leva na URL o ID do salão E o ID do serviço!
+                        const linkAgendamento = `agendamento.html?salao=${idParaBuscar}&servico=${servico.id}`;
+
+                        divServicos.innerHTML += `
+                            <div class="service-card">
+                                <div class="service-details">
+                                    <h3>${servico.nome}</h3>
+                                    <span class="service-price">${preco} • ${tempo}</span>
+                                </div>
+                                <button class="btn-book" onclick="window.location.href='${linkAgendamento}'">Agendar</button>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Mostra a tela depois de carregar tudo
+                document.getElementById('container-vitrine').style.display = 'block';
+
+            } catch (erro) {
+                document.getElementById('tela-erro').style.display = 'block';
+            }
         }
+
+        carregarVitrine();
     </script>
 </body>
 </html>

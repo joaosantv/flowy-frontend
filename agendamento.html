@@ -15,7 +15,7 @@
     <div class="app-container">
         
         <header class="client-header">
-            <a href="perfil.html" class="btn-voltar-client">
+            <a href="#" id="btn-voltar" class="btn-voltar-client">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
@@ -29,12 +29,10 @@
             
             <div class="service-summary">
                 <div class="summary-info">
-                    <h3 id="nome-servico">Corte Masculino</h3>
-                    <p id="detalhe-servico">30 minutos</p>
+                    <h3 id="nome-servico">Carregando...</h3>
+                    <p id="detalhe-servico">...</p>
                 </div>
-                <div class="summary-price" id="preco-servico">
-                    R$ 40,00
-                </div>
+                <div class="summary-price" id="preco-servico">R$ 0,00</div>
             </div>
 
             <div class="booking-step">
@@ -46,14 +44,9 @@
                 </div>
 
                 <label style="font-size: 13px; color: #94a3b8; margin-bottom: 8px; display: block; margin-top: 16px;">Horários disponíveis</label>
+                
                 <div class="time-slots" id="grade-horarios">
-                    <button class="time-slot">09:00</button>
-                    <button class="time-slot">09:30</button>
-                    <button class="time-slot">10:00</button>
-                    <button class="time-slot">10:30</button>
-                    <button class="time-slot">11:00</button>
-                    <button class="time-slot disabled">11:30</button> <button class="time-slot">14:00</button>
-                    <button class="time-slot">14:30</button>
+                    <p style="color: #64748b; font-size: 14px; grid-column: span 4;">Escolha uma data primeiro.</p>
                 </div>
             </div>
 
@@ -79,21 +72,107 @@
     </div>
 
     <script>
-        // 1. Lógica para selecionar o horário (ficar azulzinho)
-        const botoesHorario = document.querySelectorAll('.time-slot:not(.disabled)');
+        // ==========================================
+        // 1. LEITURA DA URL E VARIÁVEIS
+        // ==========================================
+        const parametros = new URLSearchParams(window.location.search);
+        const idSalao = parametros.get('salao');
+        const idServico = parametros.get('servico');
+
+        document.getElementById('btn-voltar').href = `perfil.html?id=${idSalao}`;
+
         let horarioSelecionado = null;
 
-        botoesHorario.forEach(botao => {
-            botao.addEventListener('click', function() {
-                // Tira a seleção de todos
-                botoesHorario.forEach(b => b.classList.remove('selected'));
-                // Adiciona a seleção no que foi clicado
-                this.classList.add('selected');
-                horarioSelecionado = this.innerText;
-            });
+        const inputData = document.getElementById('data-agendamento');
+        const hoje = new Date().toISOString().split('T')[0];
+        inputData.setAttribute('min', hoje);
+
+        // ==========================================
+        // 2. BUSCAR DADOS DO SERVIÇO
+        // ==========================================
+        async function carregarServico() {
+            if (!idServico) return;
+            try {
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/servico/${idServico}`);
+                const servico = await resposta.json();
+                if (resposta.ok) {
+                    document.getElementById('nome-servico').innerText = servico.nome;
+                    document.getElementById('detalhe-servico').innerText = `${servico.duracaoMinutos} minutos`;
+                    document.getElementById('preco-servico').innerText = `R$ ${servico.preco.toFixed(2).replace('.', ',')}`;
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+            }
+        }
+        carregarServico();
+
+        // ==========================================
+        // 3. O CÉREBRO: GERADOR DE HORÁRIOS COM BLOQUEIO
+        // ==========================================
+        inputData.addEventListener('change', async function() {
+            const grade = document.getElementById('grade-horarios');
+            const dataEscolhida = this.value; // Ex: "2026-02-25"
+            
+            grade.innerHTML = '<p style="color: #64748b; font-size: 14px; grid-column: span 4;">Buscando horários...</p>';
+            horarioSelecionado = null;
+
+            if (!dataEscolhida) return;
+
+            try {
+                // 1. Bate no banco e puxa a lista de agendamentos do salão
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/agendamentos/${idSalao}`);
+                const agendamentosGerais = await resposta.json();
+
+                // 2. Filtra APENAS os horários ocupados no dia que o cliente clicou
+                const horariosOcupadosDoDia = agendamentosGerais.map(ag => {
+                    // Monta a data no fuso horário do Brasil para evitar erro
+                    const dataObj = new Date(ag.dataHora);
+                    const ano = dataObj.getFullYear();
+                    const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+                    const dia = String(dataObj.getDate()).padStart(2, '0');
+                    const dataDoBanco = `${ano}-${mes}-${dia}`;
+                    
+                    if (dataDoBanco === dataEscolhida) {
+                        const hora = String(dataObj.getHours()).padStart(2, '0');
+                        const min = String(dataObj.getMinutes()).padStart(2, '0');
+                        return `${hora}:${min}`; // Ex: Devolve "09:30"
+                    }
+                    return null;
+                }).filter(h => h !== null); // Limpa os nulos (dias diferentes)
+
+                // 3. Desenha os botões na tela
+                grade.innerHTML = '';
+                const horarios = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
+                
+                horarios.forEach(hora => {
+                    const btn = document.createElement('button');
+                    btn.className = 'time-slot';
+                    btn.innerText = hora;
+                    
+                    // AQUI É A MÁGICA: Se o horário gerado está na lista de ocupados, desativa ele!
+                    if (horariosOcupadosDoDia.includes(hora)) {
+                        btn.classList.add('disabled');
+                        btn.disabled = true;
+                    } else {
+                        btn.addEventListener('click', function() {
+                            document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+                            this.classList.add('selected');
+                            horarioSelecionado = this.innerText;
+                        });
+                    }
+
+                    grade.appendChild(btn);
+                });
+
+            } catch (erro) {
+                console.error("Erro ao puxar horários:", erro);
+                grade.innerHTML = '<p style="color: #ef4444; font-size: 14px; grid-column: span 4;">Erro ao verificar horários.</p>';
+            }
         });
 
-        // 2. Máscara de WhatsApp para o Cliente
+        // ==========================================
+        // 4. MÁSCARA DO WHATSAPP
+        // ==========================================
         const inputWhats = document.getElementById('whats-cliente');
         inputWhats.addEventListener('input', function(e) {
             let valor = e.target.value.replace(/\D/g, '');
@@ -103,33 +182,60 @@
             e.target.value = valor;
         });
 
-        // 3. Botão Confirmar
+        // ==========================================
+        // 5. SALVAR AGENDAMENTO
+        // ==========================================
         const btnConfirmar = document.getElementById('btn-confirmar');
-        btnConfirmar.addEventListener('click', () => {
-            const data = document.getElementById('data-agendamento').value;
-            const nome = document.getElementById('nome-cliente').value;
-            const whats = inputWhats.value;
+        
+        btnConfirmar.addEventListener('click', async () => {
+            const dataEscolhida = inputData.value;
+            const nomeCliente = document.getElementById('nome-cliente').value.trim();
+            const whatsCliente = inputWhats.value;
 
-            if (!data || !horarioSelecionado || !nome || whats.length < 14) {
-                alert("Por favor, preencha todos os dados e escolha um horário!");
+            if (!dataEscolhida || !horarioSelecionado || !nomeCliente || whatsCliente.length < 14) {
+                alert("Por favor, preencha todos os dados e escolha um horário livre!");
                 return;
             }
 
-            const originalText = btnConfirmar.innerText;
             btnConfirmar.innerText = 'Processando...';
             btnConfirmar.style.opacity = '0.7';
+            btnConfirmar.disabled = true;
 
-            // Simula o envio pro Backend
-            setTimeout(() => {
-                btnConfirmar.innerText = 'Agendado com sucesso! 🎉';
-                btnConfirmar.style.backgroundColor = '#10b981';
-                btnConfirmar.style.opacity = '1';
+            const dataHoraIso = `${dataEscolhida}T${horarioSelecionado}:00`;
 
-                setTimeout(() => {
-                    alert(`Perfeito, ${nome}! Seu horário está marcado para dia ${data} às ${horarioSelecionado}. O profissional foi avisado!`);
-                    window.location.href = 'perfil.html'; // Devolve ele pra vitrine
-                }, 1000);
-            }, 1500);
+            try {
+                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/agendamentos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dataHora: dataHoraIso,
+                        nomeCliente: nomeCliente,
+                        telefoneCliente: whatsCliente,
+                        servicoId: idServico,
+                        profissionalId: idSalao
+                    })
+                });
+
+                if (resposta.ok) {
+                    btnConfirmar.innerText = 'Agendado com sucesso! 🎉';
+                    btnConfirmar.style.backgroundColor = '#10b981';
+                    btnConfirmar.style.opacity = '1';
+
+                    setTimeout(() => {
+                        alert(`Perfeito, ${nomeCliente}! Seu horário está marcado para às ${horarioSelecionado}.`);
+                        window.location.href = `perfil.html?id=${idSalao}`; 
+                    }, 1500);
+                } else {
+                    alert('Erro ao tentar agendar. Tente novamente.');
+                    btnConfirmar.innerText = 'Confirmar Agendamento';
+                    btnConfirmar.disabled = false;
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+                alert("Erro de conexão com o servidor.");
+                btnConfirmar.innerText = 'Confirmar Agendamento';
+                btnConfirmar.disabled = false;
+            }
         });
     </script>
 </body>

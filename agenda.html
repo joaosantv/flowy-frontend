@@ -18,78 +18,23 @@
         <header class="dash-header" style="padding-bottom: 10px;">
             <div class="user-info">
                 <h1 class="dash-title">Gestão de Agenda</h1>
-                <p class="greeting">Fevereiro 2026</p>
+                <p class="greeting">Olá, Carregando... 👋</p>
             </div>
         </header>
 
         <main class="dash-content">
             
-            <div class="section-header" style="margin-top: 16px;">
-                <h2 style="color: #f59e0b;">🔔 Aguardando Confirmação</h2>
-            </div>
-
-            <div class="appointments-list" id="lista-pendentes">
-                <div class="appt-card pending-card">
-                    <div class="appt-time" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">15:00</div>
-                    <div class="appt-info">
-                        <strong>Luzes e Corte</strong>
-                        <span>Ana Laura • (35) 99999-1111</span>
-                    </div>
-                    <div class="action-buttons-sm">
-                        <button class="btn-action-sm accept" onclick="responderCliente(this, 'Ana Laura', '5535999991111', 'aceitar', '15:00')">✓</button>
-                        <button class="btn-action-sm reject" onclick="responderCliente(this, 'Ana Laura', '5535999991111', 'recusar', '15:00')">✕</button>
-                    </div>
-                </div>
-            </div>
-
-            <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 24px 0;">
-
             <div class="calendar-strip" id="calendario-dias">
-                <div class="date-box">
-                    <span class="day-name">Seg</span>
-                    <span class="day-number">16</span>
                 </div>
-                <div class="date-box active">
-                    <span class="day-name">Ter</span>
-                    <span class="day-number">17</span>
-                </div>
-                <div class="date-box">
-                    <span class="day-name">Qua</span>
-                    <span class="day-number">18</span>
-                </div>
-                <div class="date-box">
-                    <span class="day-name">Qui</span>
-                    <span class="day-number">19</span>
-                </div>
-                <div class="date-box">
-                    <span class="day-name">Sex</span>
-                    <span class="day-number">20</span>
-                </div>
-            </div>
 
             <div class="section-header" style="margin-top: 24px;">
-                <h2 id="titulo-dia-selecionado">Terça, 17 de Fev (Confirmados)</h2>
+                <h2 id="titulo-dia-selecionado">Carregando data...</h2>
             </div>
 
             <div class="appointments-list" id="lista-confirmados">
-                <div class="appt-card">
-                    <div class="appt-time">09:00</div>
-                    <div class="appt-info">
-                        <strong>Corte & Barba</strong>
-                        <span>Carlos Eduardo</span>
-                    </div>
-                    <div class="appt-status confirmed">Confirmado</div>
-                </div>
-
-                <div class="appt-card">
-                    <div class="appt-time">14:00</div>
-                    <div class="appt-info">
-                        <strong>Coloração</strong>
-                        <span>Ana Beatriz</span>
-                    </div>
-                    <div class="appt-status confirmed">Confirmado</div>
-                </div>
+                <p style="color: #94a3b8; text-align: center; margin-top: 20px;">Buscando agendamentos...</p>
             </div>
+            
         </main>
 
         <nav class="bottom-nav">
@@ -117,72 +62,168 @@
     </div>
 
     <script>
-        // --- LÓGICA DO CALENDÁRIO ---
-        // 1. Selecionamos todos os bloquinhos de dias
-        const caixasDeData = document.querySelectorAll('.date-box');
-        const tituloDia = document.getElementById('titulo-dia-selecionado');
+        // ==========================================
+        // 1. CADEADO DE SEGURANÇA E NOME
+        // ==========================================
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
 
-        // 2. Adicionamos a ação de clique a cada um deles
+        if (!usuarioLogado) {
+            window.location.href = 'login.html';
+        } else {
+            const primeiroNome = usuarioLogado.nome.split(' ')[0];
+            document.querySelector('.greeting').innerText = `Olá, ${primeiroNome} 👋`;
+        }
+
+        let todosAgendamentos = []; // Vamos guardar a lista do banco aqui
+
+        // ==========================================
+        // 2. BUSCAR DADOS DO BANCO
+        // ==========================================
+        async function carregarAgendaDoBanco() {
+            try {
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/agenda/${usuarioLogado.id}`);
+                todosAgendamentos = await resposta.json();
+                
+                // Pega a data de hoje no formato YYYY-MM-DD para já renderizar a tela inicial
+                const hoje = new Date();
+                const dataHojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+                
+                renderizarAgendamentos(dataHojeIso);
+            } catch (erro) {
+                console.error("Erro ao buscar agenda:", erro);
+                document.getElementById('lista-confirmados').innerHTML = '<p style="color: #ef4444; text-align: center;">Erro ao carregar a agenda.</p>';
+            }
+        }
+
+        // ==========================================
+        // 3. GERADOR DE CALENDÁRIO DINÂMICO
+        // ==========================================
+        const calendarioDiv = document.getElementById('calendario-dias');
+        const tituloDia = document.getElementById('titulo-dia-selecionado');
+        
+        const diasDaSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const nomesCompletos = { 'Dom': 'Domingo', 'Seg': 'Segunda', 'Ter': 'Terça', 'Qua': 'Quarta', 'Qui': 'Quinta', 'Sex': 'Sexta', 'Sáb': 'Sábado' };
+        
+        const hoje = new Date();
+        let htmlDoCalendario = '';
+
+        for (let i = 0; i < 7; i++) {
+            const dataAtual = new Date(hoje);
+            dataAtual.setDate(hoje.getDate() + i);
+            
+            const nomeDoDia = diasDaSemana[dataAtual.getDay()];
+            const numeroDoDia = dataAtual.getDate();
+            const nomeMes = meses[dataAtual.getMonth()];
+            
+            // Cria a data no formato YYYY-MM-DD para comparar com o banco
+            const anoISO = dataAtual.getFullYear();
+            const mesISO = String(dataAtual.getMonth() + 1).padStart(2, '0');
+            const diaISO = String(dataAtual.getDate()).padStart(2, '0');
+            const dataISO = `${anoISO}-${mesISO}-${diaISO}`;
+            
+            const classeAtiva = i === 0 ? 'active' : '';
+
+            // Guardamos o dataISO escondido no HTML
+            htmlDoCalendario += `
+                <div class="date-box ${classeAtiva}" style="cursor: pointer;" data-dia="${nomeDoDia}" data-numero="${numeroDoDia}" data-mes="${nomeMes}" data-iso="${dataISO}">
+                    <span class="day-name">${nomeDoDia}</span>
+                    <span class="day-number">${numeroDoDia}</span>
+                </div>
+            `;
+        }
+
+        if (calendarioDiv) calendarioDiv.innerHTML = htmlDoCalendario;
+
+        // ==========================================
+        // 4. AÇÃO DE CLIQUE NOS DIAS
+        // ==========================================
+        const caixasDeData = document.querySelectorAll('.date-box');
+
+        if (caixasDeData.length > 0) {
+            const caixaHoje = caixasDeData[0];
+            tituloDia.innerText = `Agenda de ${nomesCompletos[caixaHoje.dataset.dia]}, ${caixaHoje.dataset.numero} de ${caixaHoje.dataset.mes}`;
+        }
+
         caixasDeData.forEach(caixa => {
             caixa.addEventListener('click', function() {
-                
-                // Remove a classe 'active' de todos
                 caixasDeData.forEach(c => c.classList.remove('active'));
-                
-                // Adiciona a classe 'active' apenas àquele que foi clicado
                 this.classList.add('active');
 
-                // Bónus: Muda o título da lista para o dia clicado!
-                const nomeDia = this.querySelector('.day-name').innerText;
-                const numeroDia = this.querySelector('.day-number').innerText;
+                tituloDia.innerText = `Agenda de ${nomesCompletos[this.dataset.dia]}, ${this.dataset.numero} de ${this.dataset.mes}`;
                 
-                // Mapeia o nome do dia para ficar mais bonito no título
-                const nomesCompletos = {
-                    'Seg': 'Segunda', 'Ter': 'Terça', 'Qua': 'Quarta', 
-                    'Qui': 'Quinta', 'Sex': 'Sexta', 'Sáb': 'Sábado', 'Dom': 'Domingo'
-                };
-
-                tituloDia.innerText = `${nomesCompletos[nomeDia]}, ${numeroDia} de Fev (Confirmados)`;
+                // Manda desenhar os cards usando a data invisível (data-iso) que colocamos lá em cima!
+                renderizarAgendamentos(this.dataset.iso);
             });
         });
 
-        // --- LÓGICA DE RESPONDER AO CLIENTE (WHATSAPP) ---
-        function responderCliente(botaoClicado, nomeCliente, numeroWhats, acao, horario) {
-            const cartaoPendente = botaoClicado.closest('.pending-card');
-            
-            cartaoPendente.style.transition = "opacity 0.3s ease";
-            cartaoPendente.style.opacity = "0";
-            
-            setTimeout(() => {
-                cartaoPendente.remove();
-                
-                let mensagem = "";
-                
-                if (acao === 'aceitar') {
-                    mensagem = `Olá ${nomeCliente}! Passando para avisar que o teu agendamento para as ${horario} foi confirmado com sucesso. Aguardamos-te! ✨`;
-                    
-                    const listaConfirmados = document.getElementById('lista-confirmados');
-                    const novoCartao = document.createElement('div');
-                    novoCartao.className = 'appt-card';
-                    novoCartao.innerHTML = `
-                        <div class="appt-time">${horario}</div>
-                        <div class="appt-info">
-                            <strong>Serviço Agendado</strong>
-                            <span>${nomeCliente}</span>
-                        </div>
-                        <div class="appt-status confirmed">Confirmado</div>
-                    `;
-                    listaConfirmados.prepend(novoCartao); 
-                    
-                } else if (acao === 'recusar') {
-                    mensagem = `Olá ${nomeCliente}, tudo bem? Infelizmente tivemos um imprevisto e não teremos disponibilidade para as ${horario}. Podemos tentar reagendar para outro dia ou horário? 🙏`;
-                }
+        // ==========================================
+        // 5. RENDERIZAR OS CARDS NA TELA
+        // ==========================================
+        function renderizarAgendamentos(dataDesejada) {
+            const listaDiv = document.getElementById('lista-confirmados');
+            listaDiv.innerHTML = '';
 
-                const linkWhatsApp = `https://wa.me/${numeroWhats}?text=${encodeURIComponent(mensagem)}`;
-                window.open(linkWhatsApp, '_blank');
+            // Filtra a lista gigante do banco separando SÓ os que são do dia clicado
+            const agendamentosDoDia = todosAgendamentos.filter(ag => {
+                const dataAg = new Date(ag.dataHora);
+                const ano = dataAg.getFullYear();
+                const mes = String(dataAg.getMonth() + 1).padStart(2, '0');
+                const dia = String(dataAg.getDate()).padStart(2, '0');
+                const dataFormatadaBanco = `${ano}-${mes}-${dia}`;
                 
-            }, 300); 
+                return dataFormatadaBanco === dataDesejada;
+            });
+
+            if (agendamentosDoDia.length === 0) {
+                listaDiv.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #64748b; background-color: #1e293b; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.1);">
+                        <p style="font-size: 28px; margin-bottom: 8px;">📭</p>
+                        <p style="color: #f8fafc; font-weight: 500;">Sua agenda está vazia para este dia.</p>
+                        <p style="font-size: 13px; margin-top: 4px;">Envie o seu link do perfil para atrair clientes!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Se tem cliente, desenha os cards bonitões!
+            agendamentosDoDia.forEach(ag => {
+                // Formata a hora para ficar "09:30"
+                const dataObjeto = new Date(ag.dataHora);
+                const horaFormatada = dataObjeto.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const precoFormatado = `R$ ${ag.servico.preco.toFixed(2).replace('.', ',')}`;
+                
+                // Card desenhado via JS para não quebrar seu layout
+                listaDiv.innerHTML += `
+                    <div style="background: #1e293b; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <div style="background: rgba(37, 99, 235, 0.2); color: #3b82f6; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 16px;">
+                                ${horaFormatada}
+                            </div>
+                            <div>
+                                <strong style="display: block; font-size: 16px; color: #f8fafc; margin-bottom: 4px;">${ag.nomeCliente}</strong>
+                                <span style="color: #94a3b8; font-size: 13px;">${ag.servico.nome} • ${precoFormatado}</span>
+                            </div>
+                        </div>
+                        <button style="background: #10b981; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s;" onclick="abrirWhats('${ag.telefoneCliente.replace(/\D/g, '')}', '${ag.nomeCliente}', '${horaFormatada}')">
+                            💬 Falar
+                        </button>
+                    </div>
+                `;
+            });
         }
+
+        // ==========================================
+        // 6. FUNÇÃO DO WHATSAPP
+        // ==========================================
+        function abrirWhats(numeroWhats, nomeCliente, horario) {
+            const mensagem = `Olá ${nomeCliente}! Passando para confirmar seu horário hoje às ${horario} no salão. Te aguardamos! ✨`;
+            const linkWhatsApp = `https://wa.me/55${numeroWhats}?text=${encodeURIComponent(mensagem)}`;
+            window.open(linkWhatsApp, '_blank');
+        }
+
+        // Aciona a busca inicial no banco!
+        carregarAgendaDoBanco();
     </script>
 </body>
 </html>

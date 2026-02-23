@@ -4,16 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - Flowy</title>
-    
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
-
     <div class="app-container">
-        
         <header class="login-header">
             <a href="login.html" class="back-button">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -24,53 +20,124 @@
         </header>
 
         <main class="login-content" style="justify-content: flex-start; margin-top: 10px;">
-            <h1 class="login-title">Crie sua conta</h1>
-            <p class="login-subtitle">Comece a organizar sua agenda e clientes hoje mesmo.</p>
+            
+            <div id="etapa-dados">
+                <h1 class="login-title">Crie sua conta</h1>
+                <p class="login-subtitle">Comece a organizar sua agenda e clientes hoje mesmo.</p>
 
-            <form class="login-form">
-                <div class="input-group">
-                    <label for="name">Nome completo</label>
-                    <input type="text" id="name" placeholder="Como quer ser chamado?" required>
-                </div>
-                
-                <div class="input-group">
-                    <label for="email">E-mail</label>
-                    <input type="email" id="email" placeholder="seu@email.com" required>
-                </div>
-                
-                <div class="input-group">
-                    <label for="password">Senha</label>
-                    <input type="password" id="password" placeholder="Mínimo 5 caracteres (letras e números)" required>
-                </div>
+                <form id="form-cadastro" class="login-form">
+                    <div class="input-group">
+                        <label>Nome completo</label>
+                        <input type="text" id="name" placeholder="Como quer ser chamado?" required>
+                    </div>
+                    <div class="input-group">
+                        <label>E-mail</label>
+                        <input type="email" id="email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Senha</label>
+                        <input type="password" id="password" placeholder="Mínimo 5 caracteres" required>
+                    </div>
+                    <button type="submit" id="btn-criar" class="btn-submit">Criar minha conta</button>
+                </form>
+            </div>
 
-                <button type="button" id="btn-criar" class="btn-submit">Criar minha conta</button>
-            </form>
+            <div id="etapa-verificacao" style="display: none; text-align: center;">
+                <h1 class="login-title">Verifique seu e-mail</h1>
+                <p class="login-subtitle" style="margin-bottom: 24px;">Enviamos um código de 6 dígitos para o seu e-mail. (Olhe o terminal do VS Code por enquanto!)</p>
+
+                <div class="input-group" style="text-align: left;">
+                    <label>Código de Verificação</label>
+                    <input type="text" id="codigo-input" placeholder="000000" style="text-align: center; font-size: 24px; letter-spacing: 5px;" maxlength="6" required>
+                </div>
+                <button id="btn-verificar" class="btn-submit" style="margin-top: 16px;">Validar e Entrar</button>
+            </div>
+
         </main>
-
-        <footer class="login-footer" style="padding-top: 16px;">
-            <p>Já tem uma conta? <a href="login.html" class="register-link">Fazer Login</a></p>
-        </footer>
-
     </div>
 
     <script>
-        const btnCriar = document.getElementById('btn-criar');
-        const inputSenha = document.getElementById('password');
+        let idDoUsuarioCriado = null; // Vamos guardar o ID aqui temporariamente
 
-        btnCriar.addEventListener('click', () => {
-            const senha = inputSenha.value;
+        // --- ENVIAR OS DADOS (ETAPA 1) ---
+        document.getElementById('form-cadastro').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            
+            const btnSubmit = document.getElementById('btn-criar');
+            btnSubmit.innerText = 'Enviando código...';
+            btnSubmit.disabled = true;
 
-            // Regra: Pelo menos 5 caracteres, com letras E números.
-            const regraSenha = /^(?=.*[a-zA-Z])(?=.*\d).{5,}$/;
+            try {
+                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/cadastro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nome: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        senha: document.getElementById('password').value
+                    })
+                });
 
-            if (!regraSenha.test(senha)) {
-                alert("Calma lá! A sua senha deve ter no mínimo 5 caracteres e conter letras e números.");
-                inputSenha.style.borderColor = "#ef4444"; // Deixa a borda vermelha
-                return; // Para o código aqui, não deixa avançar
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    // Guarda o ID que o back-end devolveu e avança pra tela do código!
+                    idDoUsuarioCriado = dados.idUsuario;
+                    document.getElementById('etapa-dados').style.display = 'none';
+                    document.getElementById('etapa-verificacao').style.display = 'block';
+                } else {
+                    alert('Erro: ' + dados.erro);
+                    btnSubmit.innerText = 'Criar minha conta';
+                    btnSubmit.disabled = false;
+                }
+            } catch (erro) {
+                alert('Erro ao conectar com o servidor.');
+                btnSubmit.innerText = 'Criar minha conta';
+                btnSubmit.disabled = false;
+            }
+        });
+
+        // --- VERIFICAR O CÓDIGO (ETAPA 2) ---
+        document.getElementById('btn-verificar').addEventListener('click', async () => {
+            const codigoDigitado = document.getElementById('codigo-input').value;
+            const btnVerificar = document.getElementById('btn-verificar');
+
+            if (codigoDigitado.length !== 6) {
+                alert("O código deve ter 6 números!");
+                return;
             }
 
-            // Se passou no teste, vai para a tela de Setup!
-            window.location.href = 'setup.html';
+            btnVerificar.innerText = 'Validando...';
+            btnVerificar.disabled = true;
+
+            try {
+                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/verificar-codigo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        idUsuario: idDoUsuarioCriado,
+                        codigoDigitado: codigoDigitado
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    // Agora sim, ele validou e nós salvamos ele no navegador!
+                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    
+                    alert('🎉 Conta verificada com sucesso!');
+                    window.location.href = 'setup.html'; // Manda pro setup do salão!
+                } else {
+                    alert('Erro: ' + dados.erro);
+                    btnVerificar.innerText = 'Validar e Entrar';
+                    btnVerificar.disabled = false;
+                }
+            } catch (erro) {
+                alert('Erro ao validar o código.');
+                btnVerificar.innerText = 'Validar e Entrar';
+                btnVerificar.disabled = false;
+            }
         });
     </script>
 </body>

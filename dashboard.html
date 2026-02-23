@@ -16,14 +16,14 @@
         
         <header class="dash-header">
             <div class="user-info">
-                <p class="greeting">Olá, João Vitor 👋</p>
+                <p class="greeting">Olá, Carregando... 👋</p>
                 <h1 class="dash-title">Sua Agenda</h1>
             </div>
             
             <div class="header-actions">
                 <div class="notification-bell" id="btn-notif">
                     <span class="bell-icon">🔔</span>
-                    <span class="notif-badge" id="badge-contador">2</span>
+                    <span class="notif-badge" id="badge-contador">1</span>
                     
                     <div class="notif-dropdown" id="dropdown-notif">
                         <div class="notif-header">
@@ -31,37 +31,19 @@
                             <button class="btn-clear" onclick="limparNotificacoes()">Limpar</button>
                         </div>
                         <div class="notif-list" id="lista-notificacoes">
-                            
                             <div class="notif-item unread">
                                 <div class="notif-icon green">📅</div>
                                 <div class="notif-text">
-                                    <strong>Novo agendamento</strong>
-                                    <span>Carlos Eduardo marcou Corte & Barba às 14:00.</span>
+                                    <strong>Bem-vindo ao Flowy!</strong>
+                                    <span>Compartilhe seu link público para receber agendamentos.</span>
                                 </div>
                             </div>
-                            
-                            <div class="notif-item unread">
-                                <div class="notif-icon blue">💬</div>
-                                <div class="notif-text">
-                                    <strong>Lembrete enviado</strong>
-                                    <span>O WhatsApp automático avisou a Ana Beatriz.</span>
-                                </div>
-                            </div>
-
-                            <div class="notif-item">
-                                <div class="notif-icon yellow">⚠️</div>
-                                <div class="notif-text">
-                                    <strong>Atenção</strong>
-                                    <span>Você tem 1 horário aguardando confirmação.</span>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
                 </div>
 
                 <div class="profile-pic">
-                    <span>JV</span>
+                    <span id="iniciais-perfil">👤</span>
                 </div>
             </div>
         </header>
@@ -72,54 +54,29 @@
                 <div class="metric-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='clientes.html'">
                     <span class="metric-icon">👥</span>
                     <p class="metric-label">Meus Clientes</p>
-                    <h2 class="metric-value">32 <span class="metric-sub">cadastrados</span></h2>
+                    <h2 class="metric-value" id="resumo-clientes">0 <span class="metric-sub">cadastrados</span></h2>
                 </div>
 
                 <div class="metric-card" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'" onclick="window.location.href='financeiro.html'">
                     <span class="metric-icon">💰</span>
-                    <p class="metric-label">Faturamento</p>
-                    <h2 class="metric-value">R$ 250</h2>
+                    <p class="metric-label">Faturamento do Mês</p>
+                    <h2 class="metric-value" id="resumo-faturamento">R$ 0,00</h2>
                 </div>
             </div>
 
             <div class="section-header">
-                <h2>Próximos clientes</h2>
-                <a href="agenda.html" class="ver-todos">Ver todos</a>
+                <h2>Agendamentos de Hoje</h2>
+                <a href="agenda.html" class="ver-todos">Ver Agenda Completa</a>
             </div>
 
-            <div class="appointments-list">
-                <div class="appt-card">
-                    <div class="appt-time">09:00</div>
-                    <div class="appt-info">
-                        <strong>Corte & Barba</strong>
-                        <span>Carlos Eduardo</span>
-                    </div>
-                    <div class="appt-status confirmed">Confirmado</div>
-                </div>
-
-                <div class="appt-card">
-                    <div class="appt-time">10:30</div>
-                    <div class="appt-info">
-                        <strong>Sobrancelha</strong>
-                        <span>Maria Silva</span>
-                    </div>
-                    <div class="appt-status pending">Aguardando</div>
-                </div>
-
-                <div class="appt-card done">
-                    <div class="appt-time">08:00</div>
-                    <div class="appt-info">
-                        <strong>Corte Simples</strong>
-                        <span>Pedro Henrique</span>
-                    </div>
-                    <div class="appt-status">Finalizado</div>
-                </div>
+            <div class="appointments-list" id="lista-hoje">
+                <p style="text-align: center; color: #94a3b8; font-size: 14px;">Carregando...</p>
             </div>
             
-            <div class="share-link-box">
+            <div class="share-link-box" style="margin-top: 24px;">
                 <div class="share-text">
-                    <strong>Seu link público</strong>
-                    <span>flowy.com/joaovitor</span>
+                    <strong>Sua vitrine pública para clientes:</strong>
+                    <span id="link-usuario" style="font-size: 13px; color: #3b82f6;">flowy.com/seu-link</span>
                 </div>
                 <button class="btn-copy">Copiar</button>
             </div>
@@ -152,12 +109,117 @@
     </div>
 
     <script>
-        // --- 1. Lógica do botão de copiar o link ---
-        const btnCopiar = document.querySelector('.btn-copy');
-        const textoLink = document.querySelector('.share-text span').innerText;
+        // ==========================================
+        // 1. SEGURANÇA E DADOS VISUAIS BÁSICOS
+        // ==========================================
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
 
+        if (!usuarioLogado) window.location.href = 'login.html';
+
+        const primeiroNome = usuarioLogado.nome.split(' ')[0];
+        document.querySelector('.greeting').innerText = `Olá, ${primeiroNome} 👋`;
+        document.getElementById('iniciais-perfil').innerText = primeiroNome.charAt(0).toUpperCase();
+
+        // Monta o link mágico que vai pra Vitrine Pública!
+        // No mundo real seria "seusite.com/perfil.html?id=...", mas como estamos locais, usamos localhost
+        const linkMagico = `https://flowyjs.netlify.app//perfil.html?id=${usuarioLogado.id}`;
+        document.getElementById('link-usuario').innerText = linkMagico;
+
+        // ==========================================
+        // 2. BUSCANDO OS NÚMEROS REAIS (CLIENTES E GRANA)
+        // ==========================================
+        async function carregarResumoNumeros() {
+            try {
+                // Puxa o Faturamento
+                const resFinanceiro = await fetch(`https://flowy-backend-qk6s.onrender.com/api/financeiro/${usuarioLogado.id}`);
+                const dadosFinanceiros = await resFinanceiro.json();
+                if(resFinanceiro.ok) {
+                    document.getElementById('resumo-faturamento').innerText = `R$ ${dadosFinanceiros.faturamentoMes.toFixed(2).replace('.', ',')}`;
+                }
+
+                // Puxa o total de Clientes
+                const resClientes = await fetch(`https://flowy-backend-qk6s.onrender.com/api/clientes/${usuarioLogado.id}`);
+                const dadosClientes = await resClientes.json();
+                if(resClientes.ok) {
+                    document.getElementById('resumo-clientes').innerHTML = `${dadosClientes.length} <span class="metric-sub">cadastrados</span>`;
+                }
+
+            } catch (erro) {
+                console.error("Erro ao puxar métricas:", erro);
+            }
+        }
+        carregarResumoNumeros();
+
+        // ==========================================
+        // 3. BUSCANDO OS AGENDAMENTOS SOMENTE DE HOJE
+        // ==========================================
+        async function carregarAgendaDeHoje() {
+            try {
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/agenda/${usuarioLogado.id}`);
+                const todosAgendamentos = await resposta.json();
+                
+                const listaDiv = document.getElementById('lista-hoje');
+                listaDiv.innerHTML = '';
+
+                // Pega a data de hoje no formato do banco
+                const hoje = new Date();
+                const dataHojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+                // Filtra a lista
+                const agendamentosHoje = todosAgendamentos.filter(ag => {
+                    const dataAg = new Date(ag.dataHora);
+                    const ano = dataAg.getFullYear();
+                    const mes = String(dataAg.getMonth() + 1).padStart(2, '0');
+                    const dia = String(dataAg.getDate()).padStart(2, '0');
+                    const dataFormatadaBanco = `${ano}-${mes}-${dia}`;
+                    return dataFormatadaBanco === dataHojeIso;
+                });
+
+                if (agendamentosHoje.length === 0) {
+                    listaDiv.innerHTML = `
+                        <div style="text-align: center; padding: 40px 20px; color: #64748b; background-color: #1e293b; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.1);">
+                            <p style="font-size: 28px; margin-bottom: 8px;">📭</p>
+                            <p style="color: #f8fafc; font-weight: 500;">Você não tem clientes agendados para hoje.</p>
+                            <p style="font-size: 13px; margin-top: 4px;">Compartilhe seu link para bombar sua agenda!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Desenha os cards de hoje!
+                agendamentosHoje.forEach(ag => {
+                    const dataObjeto = new Date(ag.dataHora);
+                    const horaFormatada = dataObjeto.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    
+                    listaDiv.innerHTML += `
+                        <div style="background: #1e293b; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div style="background: rgba(37, 99, 235, 0.2); color: #3b82f6; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 16px;">
+                                    ${horaFormatada}
+                                </div>
+                                <div>
+                                    <strong style="display: block; font-size: 16px; color: #f8fafc; margin-bottom: 4px;">${ag.nomeCliente}</strong>
+                                    <span style="color: #94a3b8; font-size: 13px;">${ag.servico.nome}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (erro) {
+                console.error("Erro ao puxar agenda:", erro);
+                document.getElementById('lista-hoje').innerHTML = '<p style="color: #ef4444; text-align: center;">Erro ao carregar agendamentos.</p>';
+            }
+        }
+        carregarAgendaDeHoje();
+
+        // ==========================================
+        // 4. BOTÃO COPIAR LINK
+        // ==========================================
+        const btnCopiar = document.querySelector('.btn-copy');
+        
         btnCopiar.addEventListener('click', () => {
-            navigator.clipboard.writeText(textoLink).then(() => {
+            navigator.clipboard.writeText(linkMagico).then(() => {
                 const textoOriginal = btnCopiar.innerText;
                 btnCopiar.innerText = 'Copiado! ✓';
                 btnCopiar.style.backgroundColor = '#10b981'; 
@@ -166,43 +228,35 @@
                     btnCopiar.innerText = textoOriginal;
                     btnCopiar.style.backgroundColor = '#2563eb'; 
                 }, 2000);
-            }).catch(err => {
-                console.error('Falha ao copiar: ', err);
-                alert('Não foi possível copiar o link agora.');
             });
         });
 
-        // --- 2. Lógica do Sininho de Notificações ---
+        // ==========================================
+        // 5. NOTIFICAÇÕES VISUAIS
+        // ==========================================
         const btnNotif = document.getElementById('btn-notif');
         const dropdownNotif = document.getElementById('dropdown-notif');
 
-        // Abre/Fecha ao clicar no sininho
         btnNotif.addEventListener('click', (e) => {
             dropdownNotif.classList.toggle('show');
-            e.stopPropagation(); // Evita que o clique feche na mesma hora
+            e.stopPropagation(); 
         });
 
-        // Não fecha se clicar dentro da janelinha do dropdown
         dropdownNotif.addEventListener('click', (e) => {
             e.stopPropagation();
         });
 
-        // Fecha se clicar em qualquer outro lugar da tela
         document.addEventListener('click', () => {
             dropdownNotif.classList.remove('show');
         });
 
-        // Função de Limpar (Zerar as notificações)
         function limparNotificacoes() {
-            const lista = document.getElementById('lista-notificacoes');
-            const badge = document.getElementById('badge-contador');
-            
-            lista.innerHTML = `
+            document.getElementById('lista-notificacoes').innerHTML = `
                 <div style="padding: 30px; text-align: center; color: #64748b; font-size: 14px;">
                     Nenhuma notificação nova. 🎉
                 </div>
             `;
-            badge.style.display = 'none'; // Esconde a bolinha vermelha
+            document.getElementById('badge-contador').style.display = 'none'; 
         }
     </script>
 </body>

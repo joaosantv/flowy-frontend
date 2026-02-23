@@ -27,7 +27,7 @@
             <h1 class="login-title">Quase lá!</h1>
             <p class="login-subtitle">Configure os dados básicos do seu negócio para criar sua vitrine.</p>
 
-            <form class="login-form">
+            <form id="form-setup" class="login-form">
                 <div class="input-group">
                     <label for="biz-name">Nome do Negócio</label>
                     <input type="text" id="biz-name" placeholder="Ex: Barbearia Lamberjack" required>
@@ -43,34 +43,79 @@
                     <input type="text" id="instagram" placeholder="@seunegocio">
                 </div>
 
-                <button type="button" onclick="window.location.href='dashboard.html'" class="btn-submit">Finalizar Configuração</button>
+                <button type="submit" id="btn-finalizar" class="btn-submit">Finalizar Configuração</button>
             </form>
         </main>
 
     </div>
 
     <script>
+        // ==========================================
+        // 1. MÁSCARA DO WHATSAPP (Seu código original mantido)
+        // ==========================================
         const inputWhats = document.getElementById('whatsapp');
 
         inputWhats.addEventListener('input', function(e) {
-            // Apaga tudo o que não for número (bloqueia letras)
             let valor = e.target.value.replace(/\D/g, '');
-
-            // Limita a 11 números (DDD + 9 dígitos)
-            if (valor.length > 11) {
-                valor = valor.slice(0, 11);
-            }
-
-            // Coloca a máscara bonitinha
-            if (valor.length > 2) {
-                valor = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
-            }
-            if (valor.length > 10) {
-                valor = `${valor.slice(0, 10)}-${valor.slice(10)}`;
-            }
-
-            // Devolve o texto formatado
+            if (valor.length > 11) valor = valor.slice(0, 11);
+            if (valor.length > 2) valor = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
+            if (valor.length > 10) valor = `${valor.slice(0, 10)}-${valor.slice(10)}`;
             e.target.value = valor;
+        });
+
+        // ==========================================
+        // 2. LÓGICA DE SALVAR OS DADOS NO BANCO
+        // ==========================================
+        
+        // Verifica quem está logado (veio da tela de cadastro)
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+
+        if (!usuarioLogado) {
+            window.location.href = 'login.html'; // Proteção
+        }
+
+        document.getElementById('form-setup').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Pega o que foi digitado
+            const nomeSalao = document.getElementById('biz-name').value;
+            const telefone = document.getElementById('whatsapp').value;
+            const instagram = document.getElementById('instagram').value;
+
+            const btnFinalizar = document.getElementById('btn-finalizar');
+            btnFinalizar.innerText = 'Salvando...';
+            btnFinalizar.disabled = true;
+
+            try {
+                // Manda para a rota nova que criamos, usando o ID do usuário!
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/setup/${usuarioLogado.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nomeSalao: nomeSalao,
+                        telefone: telefone,
+                        instagram: instagram
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    // Atualiza a memória do navegador com os dados completos agora
+                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    
+                    alert('🎉 Tudo pronto! Bem-vindo ao Flowy!');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert('Erro: ' + dados.erro);
+                }
+            } catch (erro) {
+                console.error("Erro na comunicação:", erro);
+                alert("Erro ao conectar com o servidor. O Back-end está rodando?");
+            } finally {
+                btnFinalizar.innerText = 'Finalizar Configuração';
+                btnFinalizar.disabled = false;
+            }
         });
     </script>
 </body>

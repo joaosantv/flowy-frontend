@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redefinir Senha - Flowy</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <main class="login-content" style="justify-content: center;">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <span style="font-size: 40px;">🔒</span>
+            </div>
+            
+            <h1 class="login-title">Criar nova senha</h1>
+            <p class="login-subtitle">Digite o código de 6 dígitos que enviamos para você e crie a nova senha.</p>
+
+            <form class="login-form" id="form-nova-senha">
+                
+                <div class="input-group">
+                    <label for="codigo-verificacao">Código de verificação</label>
+                    <input type="text" id="codigo-verificacao" placeholder="000000" maxlength="6" style="text-align: center; font-size: 24px; letter-spacing: 5px;" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="new-password">Nova senha</label>
+                    <input type="password" id="new-password" placeholder="Mínimo 5 caracteres (letras e números)" required>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <label for="confirm-password">Confirmar nova senha</label>
+                    <input type="password" id="confirm-password" placeholder="Digite a senha novamente" required>
+                    <span id="erro-senha" style="color: #ef4444; font-size: 12px; margin-top: 6px; display: none;">As senhas não coincidem!</span>
+                </div>
+
+                <button type="submit" id="btn-redefinir" class="btn-submit">Validar e Redefinir</button>
+            </form>
+        </main>
+
+        <footer class="login-footer">
+            <p>Lembrou da senha antiga? <a href="login.html" class="register-link">Voltar ao Login</a></p>
+        </footer>
+
+    </div>
+
+    <script>
+        // 1. Pega o e-mail que veio da tela anterior pela URL
+        const parametros = new URLSearchParams(window.location.search);
+        const emailUsuario = parametros.get('email');
+
+        // Proteção: Se a pessoa tentar acessar a tela direto sem passar pelo "Esqueci a Senha"
+        if (!emailUsuario) {
+            alert("Acesso inválido. Por favor, solicite a recuperação de senha novamente.");
+            window.location.href = 'recuperar-senha.html';
+        }
+
+        const formNovaSenha = document.getElementById('form-nova-senha');
+        const btnRedefinir = document.getElementById('btn-redefinir');
+        const inputCodigo = document.getElementById('codigo-verificacao');
+        const inputNovaSenha = document.getElementById('new-password');
+        const inputConfirmar = document.getElementById('confirm-password');
+        const msgErro = document.getElementById('erro-senha');
+
+        formNovaSenha.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const codigoDigitado = inputCodigo.value.trim();
+            const senha = inputNovaSenha.value;
+            const confirmar = inputConfirmar.value;
+
+            // Esconde a mensagem de erro caso estivesse aparecendo
+            msgErro.style.display = 'none';
+            inputConfirmar.style.borderColor = "rgba(255, 255, 255, 0.1)";
+
+            // Validação de segurança básica do código
+            if (codigoDigitado.length !== 6) {
+                alert("O código de verificação deve ter exatos 6 números.");
+                return;
+            }
+
+            // Regra de Senha Forte
+            const regraSenha = /^(?=.*[a-zA-Z])(?=.*\d).{5,}$/;
+            if (!regraSenha.test(senha)) {
+                alert("A senha deve ter no mínimo 5 caracteres e conter letras e números.");
+                inputNovaSenha.style.borderColor = "#ef4444";
+                return;
+            } else {
+                inputNovaSenha.style.borderColor = "rgba(255, 255, 255, 0.1)";
+            }
+
+            // Verifica se as senhas batem
+            if (senha !== confirmar) {
+                msgErro.style.display = 'block';
+                inputConfirmar.style.borderColor = "#ef4444";
+                return;
+            }
+
+            // Tudo certo no visual, manda pro Back-end!
+            const textoOriginal = btnRedefinir.innerText;
+            btnRedefinir.innerText = 'Atualizando banco de dados...';
+            btnRedefinir.disabled = true;
+
+            try {
+                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/redefinir-senha', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        email: emailUsuario, 
+                        codigo: codigoDigitado, 
+                        novaSenha: senha 
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    btnRedefinir.innerText = 'Senha alterada! ✓';
+                    btnRedefinir.style.backgroundColor = '#10b981'; 
+                    
+                    // Manda pro login depois do sucesso
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    alert('Erro: ' + dados.erro);
+                    btnRedefinir.innerText = textoOriginal;
+                    btnRedefinir.disabled = false;
+                }
+            } catch (erro) {
+                console.error("Erro na comunicação:", erro);
+                alert("Erro ao conectar com o servidor.");
+                btnRedefinir.innerText = textoOriginal;
+                btnRedefinir.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

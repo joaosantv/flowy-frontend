@@ -22,7 +22,7 @@
         <main class="dash-content">
             
             <div class="settings-card">
-                <h3>Sua Foto / Logo</h3>
+                <h3>Sua Foto / Logo (Em breve)</h3>
                 
                 <div class="profile-upload-section">
                     <div class="profile-pic-preview" id="preview-foto">
@@ -42,17 +42,17 @@
                 
                 <div class="form-group">
                     <label>Nome do Estabelecimento</label>
-                    <input type="text" id="input-nome" value="Barbearia Lamberjack">
+                    <input type="text" id="input-nome" placeholder="Nome do seu salão">
                 </div>
                 
                 <div class="form-group">
                     <label>WhatsApp de Contato</label>
-                    <input type="tel" id="input-whats" value="(35) 99999-9999">
+                    <input type="tel" id="input-whats" placeholder="(00) 00000-0000">
                 </div>
             </div>
 
-            <div class="settings-card">
-                <h3>Dias de Funcionamento</h3>
+            <div class="settings-card" style="opacity: 0.7;">
+                <h3>Dias de Funcionamento <span style="font-size: 12px; color: #f59e0b; font-weight: normal;">(Visual)</span></h3>
                 
                 <div class="toggle-row">
                     <span class="dia-texto">Segunda-feira</span>
@@ -113,9 +113,31 @@
     </div>
 
     <script>
-        // --- 1. Máscara de WhatsApp ---
-        const inputWhats = document.getElementById('input-whats');
+        // ==========================================
+        // 1. CADEADO E PREENCHIMENTO DE DADOS
+        // ==========================================
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
 
+        if (!usuarioLogado) {
+            window.location.href = 'login.html';
+        }
+
+        const inputNome = document.getElementById('input-nome');
+        const inputWhats = document.getElementById('input-whats');
+        const iniciaisFoto = document.getElementById('iniciais-foto');
+
+        // Preenche os inputs com os dados que estão salvos no navegador (se existirem)
+        if (inputNome) inputNome.value = usuarioLogado.nomeSalao || '';
+        if (inputWhats) inputWhats.value = usuarioLogado.telefone || '';
+        
+        // Coloca a primeira letra do nome na foto de perfil
+        if (iniciaisFoto) {
+            iniciaisFoto.innerText = usuarioLogado.nome.charAt(0).toUpperCase();
+        }
+
+        // ==========================================
+        // 2. MÁSCARA DO WHATSAPP E LÓGICA DE FOTO
+        // ==========================================
         inputWhats.addEventListener('input', function(e) {
             let valor = e.target.value.replace(/\D/g, '');
             if (valor.length > 11) valor = valor.slice(0, 11);
@@ -124,10 +146,8 @@
             e.target.value = valor;
         });
 
-        // --- 2. Lógica da Foto de Perfil (Preview) ---
         const inputFoto = document.getElementById('input-foto');
         const previewFoto = document.getElementById('preview-foto');
-        const iniciaisFoto = document.getElementById('iniciais-foto');
 
         inputFoto.addEventListener('change', function(event) {
             const arquivo = event.target.files[0];
@@ -141,7 +161,9 @@
             }
         });
 
-        // --- 3. Lógica dos Interruptores (Ligar/Desligar dias) ---
+        // ==========================================
+        // 3. LÓGICA DOS INTERRUPTORES (DIAS)
+        // ==========================================
         const interruptores = document.querySelectorAll('.toggle-dia');
 
         interruptores.forEach(interruptor => {
@@ -156,26 +178,70 @@
 
                 if (this.checked) {
                     span.innerText = nomeDia;
-                    span.style.color = '#e2e8f0';
+                    span.style.color = '#e2e8f0'; // Texto branco
                 } else {
                     span.innerText = `${nomeDia} (Fechado)`;
-                    span.style.color = '#64748b';
+                    span.style.color = '#64748b'; // Texto cinza
                 }
             });
         });
 
-        // --- 4. Lógica do Botão Salvar ---
+        // ==========================================
+        // 4. SALVAR DADOS NO BANCO (API)
+        // ==========================================
         const btnSalvar = document.getElementById('btn-salvar-ajustes');
 
-        btnSalvar.addEventListener('click', () => {
+        btnSalvar.addEventListener('click', async () => {
+            const novoNomeSalao = inputNome.value.trim();
+            const novoWhatsApp = inputWhats.value.trim();
+
+            if (!novoNomeSalao || !novoWhatsApp) {
+                alert("Por favor, preencha o nome e o WhatsApp do seu negócio.");
+                return;
+            }
+
             const textoOriginal = btnSalvar.innerText;
-            btnSalvar.innerText = 'Salvo com sucesso! ✓';
-            btnSalvar.style.backgroundColor = '#10b981';
-            
-            setTimeout(() => {
+            btnSalvar.innerText = 'Salvando...';
+            btnSalvar.disabled = true;
+
+            try {
+                // Chama a rota PUT /api/setup/:id para atualizar os dados!
+                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/setup/${usuarioLogado.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nomeSalao: novoNomeSalao,
+                        telefone: novoWhatsApp
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    // Atualiza a memória do navegador para que todas as outras telas vejam os novos dados
+                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+
+                    // Feedback visual bonitinho
+                    btnSalvar.innerText = 'Salvo com sucesso! ✓';
+                    btnSalvar.style.backgroundColor = '#10b981';
+                    
+                    setTimeout(() => {
+                        btnSalvar.innerText = textoOriginal;
+                        btnSalvar.style.backgroundColor = '#2563eb';
+                    }, 2000);
+
+                } else {
+                    alert('Erro: ' + dados.erro);
+                    btnSalvar.innerText = textoOriginal;
+                }
+
+            } catch (erro) {
+                console.error("Erro na comunicação:", erro);
+                alert("Erro de conexão com o servidor. O Back-end está rodando?");
                 btnSalvar.innerText = textoOriginal;
-                btnSalvar.style.backgroundColor = '#2563eb';
-            }, 2000);
+            } finally {
+                btnSalvar.disabled = false;
+            }
         });
     </script>
 </body>
