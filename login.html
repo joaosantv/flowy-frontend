@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -45,9 +46,11 @@
         </footer>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // Limpa qualquer dado antigo que tenha ficado no navegador
-        localStorage.removeItem('usuarioFlowy');
+        FlowAPI.clearSession();
 
         const formLogin = document.getElementById('form-login');
         const btnEntrar = document.getElementById('btn-entrar');
@@ -64,7 +67,7 @@
 
             try {
                 // Bate na porta de login do Back-end
-                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/login', {
+                const resposta = await FlowAPI.fetch('/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
@@ -77,7 +80,7 @@
 
                 if (resposta.ok) {
                     // SUCESSO! Salva os dados do usuário na "memória" do navegador
-                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    FlowAPI.setToken(dados.token);
                     
                     btnEntrar.innerText = 'Bem-vindo! ✓';
                     btnEntrar.style.backgroundColor = '#10b981'; 
@@ -95,13 +98,13 @@
 
                 } else {
                     // ERRO (Senha incorreta, etc)
-                    alert(dados.erro);
+                    FlowAPI.notify(dados.erro);
                     btnEntrar.innerText = textoOriginal;
                     btnEntrar.disabled = false;
                 }
             } catch (erro) {
                 console.error("Erro na comunicação:", erro);
-                alert("Erro ao conectar com o servidor. Verifique se o Back-end está rodando.");
+                FlowAPI.notify("Erro ao conectar com o servidor. Verifique se o Back-end está rodando.");
                 btnEntrar.innerText = textoOriginal;
                 btnEntrar.disabled = false;
             }

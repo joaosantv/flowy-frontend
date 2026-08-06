@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -108,11 +109,13 @@
 
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. SEGURANÇA E DADOS VISUAIS BÁSICOS
         // ==========================================
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
 
         if (!usuarioLogado) window.location.href = 'login.html';
 
@@ -131,14 +134,14 @@
         async function carregarResumoNumeros() {
             try {
                 // Puxa o Faturamento
-                const resFinanceiro = await fetch(`https://flowy-backend-qk6s.onrender.com/api/financeiro/${usuarioLogado.id}`);
+                const resFinanceiro = await FlowAPI.fetch(`/api/financeiro/${usuarioLogado.id}`);
                 const dadosFinanceiros = await resFinanceiro.json();
                 if(resFinanceiro.ok) {
                     document.getElementById('resumo-faturamento').innerText = `R$ ${dadosFinanceiros.faturamentoMes.toFixed(2).replace('.', ',')}`;
                 }
 
                 // Puxa o total de Clientes
-                const resClientes = await fetch(`https://flowy-backend-qk6s.onrender.com/api/clientes/${usuarioLogado.id}`);
+                const resClientes = await FlowAPI.fetch(`/api/clientes/${usuarioLogado.id}`);
                 const dadosClientes = await resClientes.json();
                 if(resClientes.ok) {
                     document.getElementById('resumo-clientes').innerHTML = `${dadosClientes.length} <span class="metric-sub">cadastrados</span>`;
@@ -155,7 +158,7 @@
         // ==========================================
         async function carregarAgendaDeHoje() {
             try {
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/agenda/${usuarioLogado.id}`);
+                const resposta = await FlowAPI.fetch(`/api/agenda/${usuarioLogado.id}`);
                 const todosAgendamentos = await resposta.json();
                 
                 const listaDiv = document.getElementById('lista-hoje');

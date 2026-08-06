@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/agenda.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -61,11 +62,13 @@
         </nav>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. CADEADO DE SEGURANÇA E NOME
         // ==========================================
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
 
         if (!usuarioLogado) {
             window.location.href = 'login.html';
@@ -81,7 +84,7 @@
         // ==========================================
         async function carregarAgendaDoBanco() {
             try {
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/agenda/${usuarioLogado.id}`);
+                const resposta = await FlowAPI.fetch(`/api/agenda/${usuarioLogado.id}`);
                 todosAgendamentos = await resposta.json();
                 
                 // Pega a data de hoje no formato YYYY-MM-DD para já renderizar a tela inicial

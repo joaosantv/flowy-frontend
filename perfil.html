@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/perfil.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body style="background-color: #0f172a;">
 
@@ -48,6 +49,8 @@
         <p style="font-size: 14px; color: #94a3b8; margin-top: 10px;">Verifique se o link está correto.</p>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // 1. Pega o ID que está na barra de endereço (Ex: ?id=12345)
         const parametrosDaUrl = new URLSearchParams(window.location.search);
@@ -56,7 +59,7 @@
         // Se o cara tentar entrar sem ID, a gente tenta pegar o ID dele mesmo da memória (pra ele poder ver como ficou a própria página)
         let idParaBuscar = idProfissional;
         if (!idParaBuscar) {
-            const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+            const usuarioLogado = FlowAPI.user();
             if (usuarioLogado) {
                 idParaBuscar = usuarioLogado.id;
             }
@@ -70,7 +73,7 @@
 
             try {
                 // Bate na rota nova que criamos!
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/vitrine/${idParaBuscar}`);
+                const resposta = await FlowAPI.fetch(`/api/vitrine/${idParaBuscar}`);
                 
                 if (!resposta.ok) throw new Error("Não encontrado");
                 

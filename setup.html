@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -49,6 +50,8 @@
 
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. MÁSCARA DO WHATSAPP (Seu código original mantido)
@@ -68,7 +71,7 @@
         // ==========================================
         
         // Verifica quem está logado (veio da tela de cadastro)
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
 
         if (!usuarioLogado) {
             window.location.href = 'login.html'; // Proteção
@@ -88,7 +91,7 @@
 
             try {
                 // Manda para a rota nova que criamos, usando o ID do usuário!
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/setup/${usuarioLogado.id}`, {
+                const resposta = await FlowAPI.fetch(`/api/setup/${usuarioLogado.id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -102,16 +105,16 @@
 
                 if (resposta.ok) {
                     // Atualiza a memória do navegador com os dados completos agora
-                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    FlowAPI.setToken(dados.token);
                     
-                    alert('🎉 Tudo pronto! Bem-vindo ao Flowy!');
+                    FlowAPI.notify('🎉 Tudo pronto! Bem-vindo ao Flowy!');
                     window.location.href = 'dashboard.html';
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                 }
             } catch (erro) {
                 console.error("Erro na comunicação:", erro);
-                alert("Erro ao conectar com o servidor. O Back-end está rodando?");
+                FlowAPI.notify("Erro ao conectar com o servidor. O Back-end está rodando?");
             } finally {
                 btnFinalizar.innerText = 'Finalizar Configuração';
                 btnFinalizar.disabled = false;

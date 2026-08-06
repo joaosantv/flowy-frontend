@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -43,6 +44,8 @@
 
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         const formRecuperar = document.getElementById('form-recuperar');
         const inputEmail = document.getElementById('email');
@@ -59,7 +62,7 @@
 
             try {
                 // Manda o email pro servidor validar
-                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/esqueci-senha', {
+                const resposta = await FlowAPI.fetch('/api/esqueci-senha', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: emailDigitado })
@@ -77,13 +80,13 @@
                         window.location.href = `redefinir-senha.html?email=${encodeURIComponent(emailDigitado)}`;
                     }, 2000);
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                     btnEnviar.innerText = textoOriginal;
                     btnEnviar.disabled = false;
                 }
             } catch (erro) {
                 console.error("Erro:", erro);
-                alert("Erro ao conectar com o servidor.");
+                FlowAPI.notify("Erro ao conectar com o servidor.");
                 btnEnviar.innerText = textoOriginal;
                 btnEnviar.disabled = false;
             }

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/clientes.css"> 
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -63,11 +64,13 @@
         </nav>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. SEGURANÇA E LEITURA DE DADOS
         // ==========================================
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
         if (!usuarioLogado) window.location.href = 'login.html';
 
         // Cores bonitinhas pros avatares (para não ficarem todos iguais)
@@ -84,7 +87,7 @@
         // ==========================================
         async function carregarClientes() {
             try {
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/clientes/${usuarioLogado.id}`);
+                const resposta = await FlowAPI.fetch(`/api/clientes/${usuarioLogado.id}`);
                 const clientes = await resposta.json();
 
                 const divLista = document.getElementById('lista-clientes');

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/ajustes.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -112,11 +113,13 @@
         </nav>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. CADEADO E PREENCHIMENTO DE DADOS
         // ==========================================
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
 
         if (!usuarioLogado) {
             window.location.href = 'login.html';
@@ -196,7 +199,7 @@
             const novoWhatsApp = inputWhats.value.trim();
 
             if (!novoNomeSalao || !novoWhatsApp) {
-                alert("Por favor, preencha o nome e o WhatsApp do seu negócio.");
+                FlowAPI.notify("Por favor, preencha o nome e o WhatsApp do seu negócio.");
                 return;
             }
 
@@ -206,7 +209,7 @@
 
             try {
                 // Chama a rota PUT /api/setup/:id para atualizar os dados!
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/setup/${usuarioLogado.id}`, {
+                const resposta = await FlowAPI.fetch(`/api/setup/${usuarioLogado.id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -219,7 +222,7 @@
 
                 if (resposta.ok) {
                     // Atualiza a memória do navegador para que todas as outras telas vejam os novos dados
-                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    FlowAPI.setToken(dados.token);
 
                     // Feedback visual bonitinho
                     btnSalvar.innerText = 'Salvo com sucesso! ✓';
@@ -231,13 +234,13 @@
                     }, 2000);
 
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                     btnSalvar.innerText = textoOriginal;
                 }
 
             } catch (erro) {
                 console.error("Erro na comunicação:", erro);
-                alert("Erro de conexão com o servidor. O Back-end está rodando?");
+                FlowAPI.notify("Erro de conexão com o servidor. O Back-end está rodando?");
                 btnSalvar.innerText = textoOriginal;
             } finally {
                 btnSalvar.disabled = false;

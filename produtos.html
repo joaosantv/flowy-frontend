@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/produtos.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -91,11 +92,13 @@
         </nav>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // ==========================================
         // 1. CADEADO DE SEGURANÇA E VARIÁVEIS GERAIS
         // ==========================================
-        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioFlowy'));
+        const usuarioLogado = FlowAPI.requireAuth();
         if (!usuarioLogado) {
             window.location.href = 'login.html';
         }
@@ -113,6 +116,7 @@
 
         // Essa variável guarda o ID do serviço se estivermos editando!
         let servicoSendoEditadoId = null;
+        const servicosPorId = new Map();
 
         // Mostrar/Esconder form
         btnAbrirForm.addEventListener('click', () => {
@@ -141,8 +145,10 @@
         // ==========================================
         async function carregarServicos() {
             try {
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/servicos/${usuarioLogado.id}`);
+                const resposta = await FlowAPI.fetch(`/api/servicos/${usuarioLogado.id}`);
                 const servicos = await resposta.json();
+                servicosPorId.clear();
+                servicos.forEach(servico => servicosPorId.set(servico.id, servico));
 
                 listaServicos.innerHTML = ''; 
 
@@ -167,13 +173,13 @@
                     listaServicos.innerHTML += `
                         <div class="product-item">
                             <div class="product-info">
-                                <strong>${servico.nome}</strong>
+                                <strong>${FlowSecurity.escapeHtml(servico.nome)}</strong>
                                 <span class="product-time">⏱️ ${textoTempo}</span>
                                 <span class="product-price">${precoFormatado}</span>
                             </div>
                             <div class="product-actions">
-                                <button class="btn-icon edit" onclick="prepararEdicao('${servico.id}', '${servico.nome}', '${servico.duracaoMinutos}', '${servico.preco}')">✏️</button>
-                                <button class="btn-icon delete" onclick="deletarServico('${servico.id}')">🗑️</button>
+                                <button class="btn-icon edit" onclick="prepararEdicao('${FlowSecurity.safeId(servico.id)}')">✏️</button>
+                                <button class="btn-icon delete" onclick="deletarServico('${FlowSecurity.safeId(servico.id)}')">🗑️</button>
                             </div>
                         </div>
                     `;
@@ -196,7 +202,7 @@
             const precoNormal = parseFloat(inputNormal.value);
 
             if (nomeDigitado === '' || isNaN(precoNormal)) {
-                alert('Por favor, preencha o nome e o preço!');
+                FlowAPI.notify('Por favor, preencha o nome e o preço!');
                 return;
             }
 
@@ -206,7 +212,7 @@
             try {
                 // Se a variável "servicoSendoEditadoId" tem alguma coisa, a gente Edita (PUT). 
                 // Se ela está vazia (null), a gente Cria (POST).
-                let urlAPI = 'https://flowy-backend-qk6s.onrender.com/api/servicos';
+                let urlAPI = '/api/servicos';
                 let metodo = 'POST';
                 let corpoRequisicao = {
                     nome: nomeDigitado,
@@ -216,7 +222,7 @@
                 };
 
                 if (servicoSendoEditadoId) {
-                    urlAPI = `https://flowy-backend-qk6s.onrender.com/api/servicos/${servicoSendoEditadoId}`;
+                    urlAPI = `/api/servicos/${servicoSendoEditadoId}`;
                     metodo = 'PUT';
                     // Para editar, não precisamos mandar o profissionalId de novo
                     corpoRequisicao = {
@@ -226,7 +232,7 @@
                     };
                 }
 
-                const resposta = await fetch(urlAPI, {
+                const resposta = await FlowAPI.fetch(urlAPI, {
                     method: metodo,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(corpoRequisicao)
@@ -238,11 +244,11 @@
                     limparFormulario();
                     carregarServicos(); 
                 } else {
-                    alert('Erro ao processar o serviço.');
+                    FlowAPI.notify('Erro ao processar o serviço.');
                 }
             } catch (erro) {
                 console.error("Erro:", erro);
-                alert("Erro de conexão com o servidor.");
+                FlowAPI.notify("Erro de conexão com o servidor.");
             } finally {
                 btnSalvar.disabled = false;
             }
@@ -257,27 +263,29 @@
             }
 
             try {
-                const resposta = await fetch(`https://flowy-backend-qk6s.onrender.com/api/servicos/${id}`, {
+                const resposta = await FlowAPI.fetch(`/api/servicos/${id}`, {
                     method: 'DELETE'
                 });
 
                 if (resposta.ok) {
                     carregarServicos(); // Recarrega a lista sem o serviço apagado
                 } else {
-                    alert('Erro ao tentar apagar o serviço.');
+                    FlowAPI.notify('Erro ao tentar apagar o serviço.');
                 }
             } catch (erro) {
                 console.error('Erro ao apagar:', erro);
-                alert('Erro de conexão com o servidor.');
+                FlowAPI.notify('Erro de conexão com o servidor.');
             }
         };
 
-        window.prepararEdicao = function(id, nome, duracao, preco) {
+        window.prepararEdicao = function(id) {
+            const servico = servicosPorId.get(id);
+            if (!servico) return FlowAPI.notify('Serviço não encontrado. Atualize a página e tente novamente.');
             // Puxa os dados para o formulário
             servicoSendoEditadoId = id;
-            inputNome.value = nome;
-            inputDuracao.value = duracao;
-            inputNormal.value = preco;
+            inputNome.value = servico.nome;
+            inputDuracao.value = servico.duracaoMinutos;
+            inputNormal.value = servico.preco;
 
             // Muda o visual para "Modo de Edição"
             tituloForm.innerText = "Editar Serviço";

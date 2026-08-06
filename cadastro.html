@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
     <div class="app-container">
@@ -36,7 +37,7 @@
                     </div>
                     <div class="input-group">
                         <label>Senha</label>
-                        <input type="password" id="password" placeholder="Mínimo 5 caracteres" required>
+                        <input type="password" id="password" placeholder="Mínimo 8 caracteres" required>
                     </div>
                     <button type="submit" id="btn-criar" class="btn-submit">Criar minha conta</button>
                 </form>
@@ -56,6 +57,8 @@
         </main>
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         let idDoUsuarioCriado = null; // Vamos guardar o ID aqui temporariamente
 
@@ -68,7 +71,7 @@
             btnSubmit.disabled = true;
 
             try {
-                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/cadastro', {
+                const resposta = await FlowAPI.fetch('/api/cadastro', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -86,12 +89,12 @@
                     document.getElementById('etapa-dados').style.display = 'none';
                     document.getElementById('etapa-verificacao').style.display = 'block';
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                     btnSubmit.innerText = 'Criar minha conta';
                     btnSubmit.disabled = false;
                 }
             } catch (erro) {
-                alert('Erro ao conectar com o servidor.');
+                FlowAPI.notify('Erro ao conectar com o servidor.');
                 btnSubmit.innerText = 'Criar minha conta';
                 btnSubmit.disabled = false;
             }
@@ -103,7 +106,7 @@
             const btnVerificar = document.getElementById('btn-verificar');
 
             if (codigoDigitado.length !== 6) {
-                alert("O código deve ter 6 números!");
+                FlowAPI.notify("O código deve ter 6 números!");
                 return;
             }
 
@@ -111,7 +114,7 @@
             btnVerificar.disabled = true;
 
             try {
-                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/verificar-codigo', {
+                const resposta = await FlowAPI.fetch('/api/verificar-codigo', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -124,17 +127,17 @@
 
                 if (resposta.ok) {
                     // Agora sim, ele validou e nós salvamos ele no navegador!
-                    localStorage.setItem('usuarioFlowy', JSON.stringify(dados.usuario));
+                    FlowAPI.setToken(dados.token);
                     
-                    alert('🎉 Conta verificada com sucesso!');
+                    FlowAPI.notify('🎉 Conta verificada com sucesso!');
                     window.location.href = 'setup.html'; // Manda pro setup do salão!
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                     btnVerificar.innerText = 'Validar e Entrar';
                     btnVerificar.disabled = false;
                 }
             } catch (erro) {
-                alert('Erro ao validar o código.');
+                FlowAPI.notify('Erro ao validar o código.');
                 btnVerificar.innerText = 'Validar e Entrar';
                 btnVerificar.disabled = false;
             }

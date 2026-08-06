@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ux.css">
 </head>
 <body>
 
@@ -31,7 +32,7 @@
 
                 <div class="input-group">
                     <label for="new-password">Nova senha</label>
-                    <input type="password" id="new-password" placeholder="Mínimo 5 caracteres (letras e números)" required>
+                    <input type="password" id="new-password" placeholder="Mínimo 8 caracteres (letras e números)" required>
                 </div>
 
                 <div class="input-group" style="margin-bottom: 24px;">
@@ -50,6 +51,8 @@
 
     </div>
 
+    <script src="js/api.js"></script>
+    <script src="js/security.js"></script>
     <script>
         // 1. Pega o e-mail que veio da tela anterior pela URL
         const parametros = new URLSearchParams(window.location.search);
@@ -57,7 +60,7 @@
 
         // Proteção: Se a pessoa tentar acessar a tela direto sem passar pelo "Esqueci a Senha"
         if (!emailUsuario) {
-            alert("Acesso inválido. Por favor, solicite a recuperação de senha novamente.");
+            FlowAPI.notify("Acesso inválido. Por favor, solicite a recuperação de senha novamente.");
             window.location.href = 'recuperar-senha.html';
         }
 
@@ -81,14 +84,14 @@
 
             // Validação de segurança básica do código
             if (codigoDigitado.length !== 6) {
-                alert("O código de verificação deve ter exatos 6 números.");
+                FlowAPI.notify("O código de verificação deve ter exatos 6 números.");
                 return;
             }
 
             // Regra de Senha Forte
-            const regraSenha = /^(?=.*[a-zA-Z])(?=.*\d).{5,}$/;
+            const regraSenha = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
             if (!regraSenha.test(senha)) {
-                alert("A senha deve ter no mínimo 5 caracteres e conter letras e números.");
+                FlowAPI.notify("A senha deve ter no mínimo 8 caracteres e conter letras e números.");
                 inputNovaSenha.style.borderColor = "#ef4444";
                 return;
             } else {
@@ -108,7 +111,7 @@
             btnRedefinir.disabled = true;
 
             try {
-                const resposta = await fetch('https://flowy-backend-qk6s.onrender.com/api/redefinir-senha', {
+                const resposta = await FlowAPI.fetch('/api/redefinir-senha', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
@@ -129,13 +132,13 @@
                         window.location.href = 'login.html';
                     }, 2000);
                 } else {
-                    alert('Erro: ' + dados.erro);
+                    FlowAPI.notify('Erro: ' + dados.erro);
                     btnRedefinir.innerText = textoOriginal;
                     btnRedefinir.disabled = false;
                 }
             } catch (erro) {
                 console.error("Erro na comunicação:", erro);
-                alert("Erro ao conectar com o servidor.");
+                FlowAPI.notify("Erro ao conectar com o servidor.");
                 btnRedefinir.innerText = textoOriginal;
                 btnRedefinir.disabled = false;
             }
